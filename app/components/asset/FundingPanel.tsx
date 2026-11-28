@@ -233,7 +233,7 @@ export function FundingPanel({
               </div>
               <Button
                 type="button"
-                variant="oxide"
+                variant="seal"
                 className="w-full"
                 disabled={pending || sharesBps <= 0}
                 onClick={() => setConfirmJoin(true)}
@@ -265,7 +265,7 @@ export function FundingPanel({
           { label: "Steward", value: names[asset.creator] ?? asset.creator.slice(0, 6) },
         ]}
         confirmLabel="Buy shares"
-        variant="oxide"
+        variant="seal"
         pending={pending}
         onConfirm={join}
       />
