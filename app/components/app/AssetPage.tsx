@@ -9,6 +9,7 @@ import { useProgramData } from "@/lib/hooks/useProgramData";
 import { useTokenBalance } from "@/lib/hooks/useChain";
 import type {
   BuyoutAccount,
+  DissolutionAccount,
   ExpenseAccount,
   BidAccount,
   MemberAccount,
@@ -16,12 +17,14 @@ import type {
 import type {
   BidRow,
   BuyoutRow,
+  DissolutionRow,
   ExpenseRow,
   MemberRow,
 } from "@/lib/types";
 import { AssetHeader } from "@/components/asset/AssetHeader";
 import { CapTable } from "@/components/asset/CapTable";
 import { MaintenanceLedger } from "@/components/asset/MaintenanceLedger";
+import { DissolutionPanel } from "@/components/asset/DissolutionPanel";
 import { DeedBlock } from "@/components/asset/DeedBlock";
 import { AssetRecord } from "@/components/asset/AssetRecord";
 import { FundingPanel } from "@/components/asset/FundingPanel";
@@ -73,6 +76,18 @@ export function AssetPage({ assetAddress }: { assetAddress: string }) {
     }))
     .sort((a, b) => Number(b.data.createdAt - a.data.createdAt));
 
+  const dissolutionEntry = accounts.find(
+    (account) =>
+      account.kind === "Dissolution" && account.data.asset === assetAddress,
+  );
+  const dissolution: DissolutionRow | null =
+    dissolutionEntry?.kind === "Dissolution"
+      ? {
+          address: dissolutionEntry.address,
+          data: dissolutionEntry.data as DissolutionAccount,
+        }
+      : null;
+
   const configEntry = accounts.find((account) => account.kind === "Config");
   const config = configEntry?.kind === "Config" ? configEntry.data : null;
 
@@ -117,7 +132,6 @@ export function AssetPage({ assetAddress }: { assetAddress: string }) {
     return (
       <div className="py-10">
         <p className="text-[12px] text-muted">Reading asset record...</p>
-        <span className="mt-3 block h-px w-full animate-pulse bg-line-strong" />
       </div>
     );
   }
@@ -125,7 +139,7 @@ export function AssetPage({ assetAddress }: { assetAddress: string }) {
   if (error) {
     return (
       <div className="py-10">
-        <p className="text-[13px] text-oxide-ink">
+        <p className="text-[13px] text-seal-ink">
           The asset record could not be read from the RPC.
         </p>
         <button
@@ -163,8 +177,8 @@ export function AssetPage({ assetAddress }: { assetAddress: string }) {
     <div>
       {created ? (
         <div className="mb-4 flex items-center gap-2 border-b border-line pb-2">
-          <Check size={13} className="text-moss-ink" />
-          <p className="text-[11px] text-moss-ink">
+          <Check size={13} className="text-ink" />
+          <p className="text-[11px] text-ink">
             Tandem registered. Copy the invite link and send it to the first
             co-owner.
           </p>
@@ -203,6 +217,15 @@ export function AssetPage({ assetAddress }: { assetAddress: string }) {
             vaultAmount={vault.amount}
             expenses={expenses}
             myMember={myMember}
+            names={names}
+          />
+          <DissolutionPanel
+            asset={asset}
+            assetAddress={assetAddress as Address}
+            dissolution={dissolution}
+            members={members}
+            myMember={myMember}
+            vaultAmount={vault.amount}
             names={names}
           />
           <DeedBlock asset={asset} assetAddress={assetAddress as Address} />
