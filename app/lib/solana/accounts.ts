@@ -107,7 +107,7 @@ export type ConfigAccount = {
   bump: number;
 };
 
-type DecodedAccount =
+export type DecodedAccount =
   | { kind: "Asset"; address: Address; data: AssetAccount }
   | { kind: "Member"; address: Address; data: MemberAccount }
   | { kind: "Buyout"; address: Address; data: BuyoutAccount }
