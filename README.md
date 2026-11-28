@@ -10,7 +10,8 @@ Tandem also handles the ending where the group stops owning the asset together. 
 
 ## Status
 
-- Program ID on the local validator: `HyASuMve8qLDqzgB42qAafskMX14NBWZRMf1atTEmtpe`
+- Program ID: `HyASuMve8qLDqzgB42qAafskMX14NBWZRMf1atTEmtpe` (local validator; devnet pending)
+- Program surface: 21 instructions and 7 account types
 - Program framework: Anchor 1.2.2 with the standard SPL Token program
 - Frontend: Next.js 16, React 19, `@solana/kit` 8, Wallet Standard
 - Local validator: full lifecycle verified, including buyout and dissolution
@@ -34,6 +35,8 @@ Tandem gives a small group three things:
 1. A neutral on-chain cap table.
 2. A title NFT held by the program, not by one owner.
 3. A programmatic exit that turns a negotiation into a sealed-bid market.
+
+Tandem is not a lending market or an AMM. It is a real-world asset ownership and settlement protocol. The DeFi-grade mechanics are the escrow, the sealed-bid auction, and atomic settlement.
 
 ### How a tandem works
 
