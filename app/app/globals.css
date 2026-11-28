@@ -1,34 +1,34 @@
 @import "@fontsource-variable/fraunces";
 @import "@fontsource-variable/inter";
-@import "@fontsource/ibm-plex-mono/400.css";
-@import "@fontsource/ibm-plex-mono/500.css";
 @import "tailwindcss";
 
 @theme {
-  --color-paper: #f6f1e7;
-  --color-paper-2: #fbf8f1;
+  --color-paper: #f2eee6;
+  --color-paper-2: #f8f5ef;
   --color-cream: #fffdf8;
-  --color-ink: #171512;
-  --color-ink-2: #3a352e;
-  --color-muted: #7c7367;
-  --color-line: #d9cdbb;
-  --color-line-strong: #c7b8a2;
-  --color-terracotta: #b85438;
-  --color-terracotta-2: #d97757;
-  --color-olive: #65705a;
-  --color-olive-2: #87917a;
-  --color-sand: #e7dccb;
-  --color-sand-2: #efe7da;
+  --color-ink: #171614;
+  --color-ink-2: #3e3a34;
+  --color-muted: #756e63;
+  --color-line: #d5ccbe;
+  --color-line-strong: #bdb2a1;
+  --color-sand: #e7decd;
+  --color-sand-2: #efe8dc;
+  --color-oxide: #a64b32;
+  --color-oxide-ink: #7e3522;
+  --color-oxide-soft: #f0dfd8;
+  --color-moss: #5d6a50;
+  --color-moss-ink: #4d5942;
+  --color-moss-soft: #e3e7dc;
+  --color-brass: #a9854f;
+  --color-brass-soft: #f1e8d7;
 
   --font-display: "Fraunces Variable", Georgia, "Times New Roman", serif;
   --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system,
     "Segoe UI", sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", monospace;
 
-  --radius-xs: 4px;
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 16px;
+  --radius-xs: 2px;
+  --radius-sm: 3px;
+  --radius-md: 4px;
 }
 
 :root {
@@ -46,12 +46,12 @@ body {
   min-height: 100vh;
   background: var(--color-paper);
   font-family: var(--font-sans);
-  font-size: 15px;
+  font-size: 14px;
   line-height: 1.55;
 }
 
 ::selection {
-  background: var(--color-terracotta);
+  background: var(--color-oxide);
   color: var(--color-cream);
 }
 
@@ -69,48 +69,149 @@ textarea {
 .font-display {
   font-family: var(--font-display);
   font-optical-sizing: auto;
-  letter-spacing: -0.02em;
+  font-variation-settings: "SOFT" 0, "WONK" 0;
+  letter-spacing: -0.025em;
 }
 
 .font-mono {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1, "zero" 1;
+  letter-spacing: 0.01em;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1, "zero" 1;
+}
+
+.eyebrow {
+  font-family: var(--font-sans);
+  font-size: 9px;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+.sheet {
+  background: var(--color-paper-2);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-sm);
+}
+
+.focus-ring:focus-visible {
+  outline: 2px solid var(--color-oxide);
+  outline-offset: 2px;
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.data-table th {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--color-line);
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+  white-space: nowrap;
+}
+
+.data-table td {
+  padding: 11px 10px;
+  border-bottom: 1px solid var(--color-line);
+  font-size: 12px;
+  vertical-align: middle;
+}
+
+.data-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.data-table tbody tr {
+  transition: background-color 140ms ease;
+}
+
+.data-table tbody tr:hover {
+  background: var(--color-paper-2);
+}
+
+.data-table .right {
+  text-align: right;
+}
+
+.field-label {
+  display: block;
+  margin-bottom: 5px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--color-ink-2);
+}
+
+.field-input {
+  width: 100%;
+  border: 0;
+  border-bottom: 1px solid var(--color-line-strong);
+  border-radius: 0;
+  background: transparent;
+  padding: 7px 0;
+  font-size: 13px;
+  color: var(--color-ink);
+  outline: none;
+  transition: border-color 140ms ease;
+}
+
+.field-input::placeholder {
+  color: var(--color-muted);
+}
+
+.field-input:focus {
+  border-bottom-color: var(--color-ink);
+}
+
+.field-input[aria-invalid="true"] {
+  border-bottom-color: var(--color-oxide);
+}
+
+.field-help {
+  margin-top: 5px;
+  font-size: 10px;
+  line-height: 1.45;
+  color: var(--color-muted);
+}
+
+.field-error {
+  margin-top: 5px;
+  font-size: 10px;
+  line-height: 1.45;
+  color: var(--color-oxide-ink);
 }
 
 .hairline {
   border-top: 1px solid var(--color-line);
 }
 
-.eyebrow {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  line-height: 1.2;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--color-muted);
+.link {
+  text-decoration: underline;
+  text-decoration-color: var(--color-line-strong);
+  text-underline-offset: 3px;
+  transition: text-decoration-color 140ms ease;
 }
 
-.paper-grain {
-  background-image: radial-gradient(
-    rgba(23, 21, 18, 0.035) 0.5px,
-    transparent 0.5px
-  );
-  background-size: 4px 4px;
-}
-
-.focus-ring:focus-visible {
-  outline: 2px solid var(--color-terracotta);
-  outline-offset: 3px;
-}
-
-.tabular {
-  font-variant-numeric: tabular-nums;
+.link:hover {
+  text-decoration-color: var(--color-ink);
 }
 
 @keyframes rise {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(5px);
   }
   to {
     opacity: 1;
@@ -119,7 +220,7 @@ textarea {
 }
 
 .animate-rise {
-  animation: rise 500ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: rise 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -130,5 +231,59 @@ textarea {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+@media (max-width: 700px) {
+  .stack-table thead {
+    display: none;
+  }
+
+  .stack-table,
+  .stack-table tbody,
+  .stack-table tr,
+  .stack-table td {
+    display: block;
+    width: 100%;
+  }
+
+  .stack-table tr {
+    padding: 12px 0;
+    border-bottom: 1px solid var(--color-line);
+  }
+
+  .stack-table tbody tr:last-child {
+    border-bottom: 0;
+  }
+
+  .stack-table td {
+    position: relative;
+    display: block;
+    border: 0;
+    padding: 4px 0 4px 96px;
+    text-align: right;
+  }
+
+  .stack-table td::before {
+    content: attr(data-label);
+    position: absolute;
+    left: 0;
+    top: 4px;
+    width: 88px;
+    text-align: left;
+    font-size: 9px;
+    font-weight: 500;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+  }
+
+  .stack-table td:first-child {
+    padding: 0 0 8px;
+    text-align: left;
+  }
+
+  .stack-table td:first-child::before {
+    display: none;
   }
 }
