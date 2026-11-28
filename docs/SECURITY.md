@@ -27,6 +27,8 @@ account mint/owner checks, and status guards.
 | Share cap table | Program only | `sum(share_bps) == 10_000`; no arbitrary share writes |
 | Buyout state | Program only | status/deadline checks; seller cannot bid |
 | Metadata | Asset authority | `has_one = authority`; no fund withdrawal |
+| Dissolution title | Program only until execution | approval weight > 50%; recipient token account checked against the proposal |
+| Dissolution vault | Asset PDA | snapshot + claimed weight; one claim per active member |
 | Config | Admin at initialization; admin can pause new deals | singleton PDA; fee capped at 10%; pause cannot move funds |
 
 ## 3. Attack surface
@@ -211,6 +213,26 @@ frontend treats account data as display data and re-fetches after transactions.
 A production app should use a dedicated RPC with integrity monitoring and
 cross-check critical reads.
 
+### 3.18 Dissolution abuse
+
+**Attack:** Execute a dissolution without majority approval, substitute the title
+recipient, claim the vault twice, or leave the vault drainable after execution.
+
+**Mitigation:** The proposal stores the recipient and the approval weight.
+`execute_dissolution` requires `approval_weight_bps > 5_000`, the asset to be
+Active, and the recipient token account authority to match the stored recipient.
+The title NFT is transferred by the Asset PDA, so the recipient cannot take the
+vault with the title. `claim_dissolution_proceeds` requires an Active member, a
+positive share, and the asset to be Dissolved. The member share is zeroed and the
+member status becomes Exited after the claim, so a replay fails. The final claim
+sends the remaining vault balance, sweeping rounding dust. Deposits, expenses,
+and buyouts are closed once the asset is Dissolved.
+
+**Residual risk:** A proposer can cancel a proposal after others approve it. The
+cancel path only closes the proposal PDA and does not move funds; another member
+can open a new proposal. Dissolution requires majority cooperation, so a group
+that cannot reach 50 percent remains in its current state.
+
 ## 4. Invariants to test
 
 1. `sum(Member.share_bps) == 10_000` per asset.
@@ -225,6 +247,9 @@ cross-check critical reads.
 10. Expense payment requires > 50% approval weight and sufficient vault balance.
 11. Settlement cannot occur before the reveal deadline.
 12. Double settlement/reveal/approval fails.
+13. Dissolution executes only with approval weight > 50% and an Active asset.
+14. The title recipient at execution matches the proposal and owns the recipient token account.
+15. A member can claim dissolution proceeds once; the final claim leaves no vault balance.
 
 ## 5. Test coverage
 
@@ -236,12 +261,19 @@ cross-check critical reads.
 - share conservation across create/join/settle;
 - fee and seller proceeds;
 - losing and unused escrow refunds;
-- expense approval weight and payout.
+- expense approval weight and payout;
+- dissolution proposal by a minority owner;
+- execution rejection below the approval threshold;
+- majority approval, title transfer, and vault snapshot;
+- pro-rata claims, full claim weight, double-claim rejection;
+- deposit rejection after dissolution.
 
 `tests/seed.ts` exercises the same instructions in a realistic three-owner setup.
 
 The UI buyout flow was driven with Playwright: request, two commits, two reveals,
-settlement, and cap-table update, with zero console errors.
+settlement, and cap-table update, with zero console errors. The UI dissolution
+flow was driven separately: propose, approve, execute, and three claims, with
+zero console errors.
 
 **Not covered yet:** fuzzing, property-based tests, LiteSVM/Mollusk unit tests,
 mainnet-fork tests, formal verification, and an independent audit.
@@ -253,7 +285,8 @@ mainnet-fork tests, formal verification, and an independent audit.
 - Physical title is off-chain; the NFT is a digital deed.
 - Only existing co-owners can bid; no external bidders.
 - No partial exits or share transfers outside the buyout.
-- No asset dissolution/sale flow in the MVP.
+- Dissolution requires majority cooperation; there is no forced sale.
+- Unclaimed vault balances remain claimable; there is no admin sweep.
 - Expense approval weight snapshot issue described above.
 - Demo keys are custodial devnet keys.
 - No on-chain governance for fees or upgrades.
