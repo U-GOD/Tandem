@@ -49,7 +49,6 @@ export function WalletButton() {
           className="inline-flex h-8 items-center gap-2 rounded-xs border border-line-strong bg-paper px-2 text-[11px] font-medium transition-colors hover:border-ink focus-ring"
           data-testid="wallet-button"
         >
-          <span className="h-1.5 w-1.5 rounded-full bg-moss" />
           <span className="max-w-[110px] truncate">
             {active?.name ?? "Demo"}
           </span>
@@ -92,7 +91,7 @@ export function WalletButton() {
                     </span>
                   </span>
                   {identity.role === demoRole ? (
-                    <Check size={12} className="text-moss-ink" />
+                    <Check size={12} className="text-ink" />
                   ) : null}
                 </button>
               ))}
@@ -123,7 +122,6 @@ export function WalletButton() {
           className="inline-flex h-8 items-center gap-2 rounded-xs border border-line-strong bg-paper px-2 text-[11px] font-medium transition-colors hover:border-ink focus-ring"
           data-testid="wallet-button"
         >
-          <span className="h-1.5 w-1.5 rounded-full bg-moss" />
           <span className="font-mono text-[10px]">
             {shortAddress(address, 4)}
           </span>
@@ -209,7 +207,7 @@ export function WalletButton() {
                 href="https://phantom.com/download"
                 target="_blank"
                 rel="noreferrer"
-                className="mt-2 inline-block text-[11px] text-oxide-ink underline decoration-oxide/30 underline-offset-3"
+                className="mt-2 inline-block text-[11px] text-seal-ink underline decoration-seal/30 underline-offset-3"
               >
                 Get Phantom
               </a>
