@@ -44,7 +44,7 @@ flowchart LR
     F --> G[Settle and update the cap table]
 ```
 
-![Dashboard](docs/screenshots/dashboard.png)
+![Registry](docs/screenshots/registry.png)
 
 ## Why Solana
 
@@ -269,6 +269,19 @@ npm run dev
 
 Open `http://localhost:3000/app`, click Connect, then choose Use devnet demo identities. Switch between Alex, Sam, and Riley in the top right role selector.
 
+## Other screens
+
+The registration flow starts with the asset record and a live draft preview.
+No funds move until the registration is confirmed.
+
+![Register an asset](docs/screenshots/create.png)
+
+The activity page combines a registry record derived from current accounts with
+the transaction signatures returned by the RPC. Instruction names are read from
+the program logs.
+
+![Registry activity](docs/screenshots/activity.png)
+
 ## Testing
 
 ### Program lifecycle
@@ -313,7 +326,7 @@ The frontend was driven end to end with Playwright on a local validator. The run
 
 ## Devnet deployment
 
-The program builds to SBF and is tested on a local validator. Deploying to devnet needs about 3.8 to 4.0 SOL for the program account rent because the `.so` file is about 534 KB. The demo asset and token accounts need a small amount more.
+The program builds to SBF and is tested on a local validator. Deploying to devnet needs about 3.8 to 4.0 SOL for the program account rent because the `.so` file is about 539 KB. The demo asset and token accounts need a small amount more.
 
 ```bash
 solana config set --url devnet
@@ -372,7 +385,7 @@ No security audit has been performed. This is a devnet prototype.
 - The UI depends on the configured RPC. Use a dedicated devnet RPC for a live demo.
 - The 1 percent fee and treasury are fixed at initialization. On-chain governance is future work.
 
-![Exit tab](docs/screenshots/exit.png)
+![Exit market](docs/screenshots/exit-market.png)
 
 ## Demo video
 
