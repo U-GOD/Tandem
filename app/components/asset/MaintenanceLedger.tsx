@@ -51,7 +51,8 @@ export function MaintenanceLedger({
   const [receipt, setReceipt] = useState("");
   const [error, setError] = useState<string | null>(null);
 
-  const canAct = myMember?.data.status === "Active";
+  const canAct =
+    myMember?.data.status === "Active" && asset.status !== "Dissolved";
 
   const deposit = async () => {
     if (!address || !myMember) return;
