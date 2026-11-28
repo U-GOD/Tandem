@@ -146,6 +146,23 @@ pub struct Expense {
     pub bump: u8,
 }
 
+#[account]
+#[derive(InitSpace)]
+pub struct Dissolution {
+    pub asset: Pubkey,
+    pub proposer: Pubkey,
+    pub title_recipient: Pubkey,
+    #[max_len(8)]
+    pub approvals: Vec<Pubkey>,
+    pub approval_weight_bps: u16,
+    pub vault_snapshot: u64,
+    pub claimed_weight_bps: u16,
+    pub executed: bool,
+    pub created_at: i64,
+    pub executed_at: i64,
+    pub bump: u8,
+}
+
 #[event]
 pub struct AssetCreated {
     pub asset: Pubkey,
@@ -253,4 +270,44 @@ pub struct BidRefunded {
     pub buyout: Pubkey,
     pub bidder: Pubkey,
     pub amount: u64,
+}
+
+#[event]
+pub struct DissolutionProposed {
+    pub asset: Pubkey,
+    pub dissolution: Pubkey,
+    pub proposer: Pubkey,
+    pub title_recipient: Pubkey,
+    pub approval_weight_bps: u16,
+}
+
+#[event]
+pub struct DissolutionApproved {
+    pub dissolution: Pubkey,
+    pub approver: Pubkey,
+    pub approval_weight_bps: u16,
+}
+
+#[event]
+pub struct DissolutionExecuted {
+    pub asset: Pubkey,
+    pub dissolution: Pubkey,
+    pub title_recipient: Pubkey,
+    pub vault_snapshot: u64,
+}
+
+#[event]
+pub struct DissolutionCancelled {
+    pub asset: Pubkey,
+    pub dissolution: Pubkey,
+    pub proposer: Pubkey,
+}
+
+#[event]
+pub struct DissolutionClaimed {
+    pub asset: Pubkey,
+    pub dissolution: Pubkey,
+    pub member: Pubkey,
+    pub amount: u64,
+    pub claimed_weight_bps: u16,
 }
