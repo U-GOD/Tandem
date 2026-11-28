@@ -132,7 +132,7 @@ export function ConfirmDialog({
   body: string;
   details?: ConfirmDetail[];
   confirmLabel: string;
-  variant?: "primary" | "oxide";
+  variant?: "primary" | "seal";
   pending?: boolean;
   children?: ReactNode;
 }) {
@@ -159,8 +159,8 @@ export function ConfirmDialog({
             aria-busy={pending || undefined}
             className={clsx(
               "inline-flex h-9 items-center justify-center gap-2 rounded-xs px-3.5 text-[12px] font-medium transition-colors focus-ring disabled:cursor-not-allowed disabled:bg-muted",
-              variant === "oxide"
-                ? "bg-oxide text-cream hover:bg-oxide-ink"
+              variant === "seal"
+                ? "bg-seal text-cream hover:bg-seal-ink"
                 : "bg-ink text-cream hover:bg-ink-2",
             )}
           >
