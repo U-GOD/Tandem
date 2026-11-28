@@ -1,311 +1,403 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, CircleDollarSign, Plus, Users } from "lucide-react";
-import { useSolana } from "@/app/providers";
+import { ArrowRight, ArrowUpRight, Plus } from "lucide-react";
 import { useProgramData } from "@/lib/hooks/useProgramData";
-import { formatUsdc, shortAddress } from "@/lib/format";
-import { PAYMENT_SYMBOL } from "@/lib/constants";
-import { AssetCard } from "@/components/asset/AssetCard";
-import { StatusBadge } from "@/components/ui/StatusBadge";
+import { useSolana } from "@/app/providers";
+import { StatusStamp } from "@/components/ui/StatusStamp";
+import { Countdown } from "@/components/ui/Countdown";
 import { buttonClasses } from "@/components/ui/Button";
-import type { AssetAccount, MemberAccount } from "@/lib/solana/accounts";
+import {
+  formatBps,
+  formatDate,
+  formatDateTime,
+  formatInstruction,
+  formatUsdc,
+  shortAddress,
+} from "@/lib/format";
+import { PAYMENT_SYMBOL } from "@/lib/constants";
+import { buildRegistryRecords } from "@/lib/records";
+import { useActivity } from "@/lib/hooks/useActivity";
 
-function Stat({
-  label,
-  value,
-  detail,
-}: {
-  label: string;
-  value: string;
-  detail: string;
-}) {
-  return (
-    <div className="border-l border-line pl-4 first:border-l-0 first:pl-0">
-      <p className="font-mono text-[9px] uppercase tracking-[0.12em] text-muted">
-        {label}
-      </p>
-      <p className="mt-1 font-display text-[26px] leading-none tracking-[-0.04em]">
-        {value}
-      </p>
-      <p className="mt-1 font-mono text-[9px] text-muted">{detail}</p>
-    </div>
-  );
-}
+export default function RegistryPage() {
+  const { address, demoIdentities } = useSolana();
+  const { accounts, isLoading, error, mutate } = useProgramData();
+  const activity = useActivity(4);
 
-export default function DashboardPage() {
-  const { address, demoAvailable, mode } = useSolana();
-  const { accounts, isLoading, error } = useProgramData();
+  const assets = accounts
+    .filter((account) => account.kind === "Asset")
+    .sort((a, b) => Number(b.data.createdAt - a.data.createdAt));
+  const members = accounts.filter((account) => account.kind === "Member");
+  const buyouts = accounts.filter((account) => account.kind === "Buyout");
 
-  const assets = accounts.filter(
-    (account): account is Extract<(typeof accounts)[number], { kind: "Asset" }> =>
-      account.kind === "Asset",
-  );
-  const members = accounts.filter(
-    (account): account is Extract<(typeof accounts)[number], { kind: "Member" }> =>
-      account.kind === "Member",
-  );
-  const buyouts = accounts.filter(
-    (account): account is Extract<(typeof accounts)[number], { kind: "Buyout" }> =>
-      account.kind === "Buyout",
-  );
+  const names: Record<string, string> = {};
+  for (const identity of demoIdentities) {
+    names[identity.address] = identity.name;
+  }
+  const records = buildRegistryRecords(accounts, names).slice(0, 5);
 
-  const memberFor = (
-    assetAddress: string,
-    _asset: AssetAccount,
-  ): MemberAccount | undefined =>
+  const memberFor = (assetAddress: string) =>
     address
       ? members.find(
           (member) =>
             member.data.asset === assetAddress &&
-            member.data.owner === address,
+            member.data.owner === address &&
+            member.data.shareBps > 0,
         )?.data
       : undefined;
 
-  const myAssets = address
-    ? assets.filter((asset) =>
-        members.some(
-          (member) =>
-            member.data.asset === asset.address &&
-            member.data.owner === address &&
-            member.data.shareBps > 0,
-        ),
-      )
-    : [];
+  const activeMemberCount = (assetAddress: string) =>
+    members.filter(
+      (member) =>
+        member.data.asset === assetAddress &&
+        member.data.shareBps > 0 &&
+        member.data.status === "Active",
+    ).length;
 
-  const activeBuyouts = buyouts.filter(
-    (buyout) =>
-      buyout.data.status === "Committing" ||
-      buyout.data.status === "Revealing",
+  const openExits = buyouts
+    .filter(
+      (buyout) =>
+        buyout.data.status === "Committing" ||
+        buyout.data.status === "Revealing",
+    )
+    .sort((a, b) => Number(b.data.createdAt - a.data.createdAt));
+
+  const totalOwners = assets.reduce(
+    (sum, asset) => sum + activeMemberCount(asset.address),
+    0,
   );
 
-  const totalValue = assets.reduce(
-    (sum, asset) => sum + asset.data.assetValue,
-    0n,
-  );
+  const summary = `${assets.length} tandem${assets.length === 1 ? "" : "s"} · ${totalOwners} active owner${totalOwners === 1 ? "" : "s"} · ${openExits.length} open exit${openExits.length === 1 ? "" : "s"}`;
 
   return (
-    <div className="space-y-9">
-      <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
+    <div>
+      <div className="flex flex-col justify-between gap-4 border-b border-line pb-5 sm:flex-row sm:items-end">
         <div>
-          <p className="eyebrow">Overview</p>
-          <h1 className="mt-2 font-display text-[clamp(2.2rem,4vw,3.4rem)] leading-[0.98] tracking-[-0.04em]">
-            Your tandems.
+          <p className="eyebrow">Registry</p>
+          <h1 className="mt-1.5 font-display text-[38px] leading-none tracking-[-0.04em]">
+            Tandems
           </h1>
-          <p className="mt-2 max-w-[480px] text-[13px] leading-relaxed text-muted">
-            Co-owned assets, live on devnet. Open one to see the cap table,
-            maintenance fund, and exit market.
+          <p className="mt-2 max-w-[520px] text-[12px] leading-relaxed text-muted">
+            Every shared asset, its owners, and its current exit market. Open a
+            tandem to inspect the cap table or move a share.
           </p>
         </div>
         <Link href="/app/create" className={buttonClasses("primary", "md")}>
-          <Plus size={14} /> Start a tandem
+          <Plus size={13} /> New tandem
         </Link>
       </div>
 
-      <div className="grid grid-cols-2 gap-5 rounded-md border border-line bg-paper-2 p-5 sm:grid-cols-4">
-        <Stat
-          label="Tandems"
-          value={String(assets.length)}
-          detail="On this program"
-        />
-        <Stat
-          label="Your positions"
-          value={address ? String(myAssets.length) : "—"}
-          detail={address ? "Assets with a share" : "Connect a wallet"}
-        />
-        <Stat
-          label="Open exits"
-          value={String(activeBuyouts.length)}
-          detail="Committing or revealing"
-        />
-        <Stat
-          label="Stated value"
-          value={`${formatUsdc(totalValue, 6, 0)}`}
-          detail={PAYMENT_SYMBOL}
-        />
+      <div className="flex items-center justify-between gap-4 border-b border-line py-2.5">
+        <p className="font-mono text-[10px] uppercase tracking-[0.07em] text-muted">
+          {isLoading ? "Reading registry..." : summary}
+        </p>
+        {address ? (
+          <p className="hidden font-mono text-[10px] text-muted sm:block">
+            Signed in as {shortAddress(address, 4)}
+          </p>
+        ) : (
+          <p className="hidden font-mono text-[10px] text-muted sm:block">
+            Read-only view
+          </p>
+        )}
       </div>
 
-      {!address ? (
-        <div className="flex flex-col justify-between gap-3 rounded-md border border-line bg-sand-2 px-4 py-3 sm:flex-row sm:items-center">
-          <p className="text-[12px] text-ink-2">
-            Connect a wallet to see your share, or use the devnet demo
-            identities to walk through a buyout.
+      {error ? (
+        <div className="py-10">
+          <p className="text-[13px] text-oxide-ink">
+            The registry could not be read from the RPC.
           </p>
-          <div className="flex items-center gap-2">
-            {demoAvailable ? (
-              <span className="font-mono text-[9px] uppercase tracking-[0.1em] text-muted">
-                Demo ready
-              </span>
-            ) : null}
-            <span className="font-mono text-[9px] uppercase tracking-[0.1em] text-terracotta">
-              {mode === "demo" ? "Demo mode" : "Wallet mode"}
-            </span>
-          </div>
-        </div>
-      ) : null}
-
-      {isLoading ? (
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {[0, 1, 2].map((index) => (
-            <div
-              key={index}
-              className="h-[320px] animate-pulse rounded-md border border-line bg-paper-2"
-            />
-          ))}
-        </div>
-      ) : error ? (
-        <div className="rounded-md border border-terracotta/30 bg-terracotta/[0.04] p-5">
-          <p className="text-[13px] font-medium text-terracotta">
-            Could not read the program accounts.
-          </p>
-          <p className="mt-1 text-[12px] text-muted">
-            Check the devnet RPC and reload. The error is shown in the browser
-            console.
-          </p>
-        </div>
-      ) : assets.length === 0 ? (
-        <div className="rounded-md border border-line bg-paper-2 px-6 py-14 text-center">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-line bg-paper">
-            <Users size={18} strokeWidth={1.4} className="text-olive" />
-          </div>
-          <h2 className="mt-5 font-display text-[28px] tracking-[-0.03em]">
-            No tandems yet.
-          </h2>
-          <p className="mx-auto mt-2 max-w-[380px] text-[13px] leading-relaxed text-muted">
-            Create the first co-owned asset on this program. You start with
-            100% of the cap table and sell shares to the people you trust.
-          </p>
-          <Link
-            href="/app/create"
-            className={buttonClasses("primary", "md", "mt-6")}
+          <button
+            type="button"
+            onClick={() => mutate()}
+            className="mt-2 text-[12px] underline decoration-line-strong underline-offset-3 hover:decoration-ink"
           >
-            Start a tandem <ArrowRight size={14} />
-          </Link>
+            Try again
+          </button>
         </div>
       ) : (
-        <>
-          {myAssets.length > 0 ? (
-            <section>
-              <div className="mb-4 flex items-end justify-between">
-                <div>
-                  <p className="eyebrow">Your positions</p>
-                  <h2 className="mt-1 font-display text-[24px] tracking-[-0.03em]">
-                    Where you own a piece
-                  </h2>
-                </div>
-                <span className="font-mono text-[10px] text-muted">
-                  {myAssets.length} asset{myAssets.length === 1 ? "" : "s"}
-                </span>
+        <div className="grid gap-8 pt-5 xl:grid-cols-[minmax(0,1fr)_300px]">
+          <section className="order-1 min-w-0">
+            {isLoading ? (
+              <div className="py-12">
+                <p className="text-[12px] text-muted">Reading assets...</p>
+                <span className="mt-3 block h-px w-full animate-pulse bg-line-strong" />
               </div>
-              <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-                {myAssets.map((asset) => {
-                  const member = memberFor(asset.address, asset.data);
-                  const hasBuyout = activeBuyouts.some(
-                    (buyout) => buyout.data.asset === asset.address,
-                  );
-                  return (
-                    <AssetCard
-                      key={asset.address}
-                      asset={asset.data}
-                      address={asset.address}
-                      members={members
-                        .filter(
-                          (member) => member.data.asset === asset.address,
-                        )
-                        .map((member) => member.data)}
-                      yourShareBps={member?.shareBps}
-                      buyoutActive={hasBuyout}
-                    />
-                  );
-                })}
+            ) : assets.length === 0 ? (
+              <div className="border-y border-line py-14">
+                <p className="font-display text-[26px] tracking-[-0.03em]">
+                  No tandems registered.
+                </p>
+                <p className="mt-2 max-w-[400px] text-[12px] leading-relaxed text-muted">
+                  Register the first shared asset. You begin with the full cap
+                  table and invite co-owners from the asset page.
+                </p>
+                <Link
+                  href="/app/create"
+                  className={buttonClasses("primary", "md", "mt-5")}
+                >
+                  Register an asset <ArrowRight size={13} />
+                </Link>
               </div>
-            </section>
-          ) : null}
-
-          {activeBuyouts.length > 0 ? (
-            <section>
-              <div className="mb-4 flex items-end justify-between">
-                <div>
-                  <p className="eyebrow">Open exits</p>
-                  <h2 className="mt-1 font-display text-[24px] tracking-[-0.03em]">
-                    Buyouts in progress
-                  </h2>
-                </div>
-                <span className="font-mono text-[10px] text-muted">
-                  sealed bids
-                </span>
-              </div>
-              <div className="overflow-hidden rounded-md border border-line bg-paper-2">
-                {activeBuyouts.map((buyout) => {
-                  const asset = assets.find(
-                    (item) => item.address === buyout.data.asset,
-                  );
-                  return (
-                    <Link
-                      key={buyout.address}
-                      href={`/app/asset/${buyout.data.asset}`}
-                      className="flex flex-col gap-2 border-b border-line px-4 py-3 last:border-b-0 hover:bg-sand-2/50 sm:flex-row sm:items-center sm:justify-between"
-                    >
-                      <div className="flex items-center gap-3">
-                        <StatusBadge status={buyout.data.status} />
-                        <div>
-                          <p className="text-[13px] font-medium">
-                            {asset?.data.name ?? "Tandem asset"}
-                          </p>
-                          <p className="font-mono text-[10px] text-muted">
-                            seller {shortAddress(buyout.data.seller, 4)} ·
-                            reserve {formatUsdc(buyout.data.reservePrice)}{" "}
+            ) : (
+              <table className="data-table stack-table">
+                <thead>
+                  <tr>
+                    <th>Asset</th>
+                    <th>Status</th>
+                    <th className="right">Members</th>
+                    <th className="right">Your share</th>
+                    <th className="right">Stated value</th>
+                    <th className="right">Exit</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {assets.map((asset) => {
+                    const share = memberFor(asset.address);
+                    const exit = openExits.find(
+                      (buyout) => buyout.data.asset === asset.address,
+                    );
+                    return (
+                      <tr key={asset.address}>
+                        <td data-label="Asset">
+                          <Link
+                            href={`/app/asset/${asset.address}`}
+                            className="group flex items-center gap-3"
+                          >
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img
+                              src={
+                                asset.data.imageUrl ||
+                                "/photo-1523987355523-c7b5b0dd90a7.jpg"
+                              }
+                              alt=""
+                              className="h-10 w-10 shrink-0 rounded-xs border border-line object-cover"
+                            />
+                            <span className="min-w-0">
+                              <span className="block truncate text-[12px] font-medium text-ink group-hover:underline group-hover:decoration-line-strong group-hover:underline-offset-3">
+                                {asset.data.name}
+                              </span>
+                              <span className="mt-0.5 block truncate font-mono text-[9px] uppercase tracking-[0.06em] text-muted">
+                                {asset.data.category} ·{" "}
+                                {shortAddress(asset.address, 4)}
+                              </span>
+                            </span>
+                          </Link>
+                        </td>
+                        <td data-label="Status">
+                          <StatusStamp status={asset.data.status} />
+                        </td>
+                        <td data-label="Members" className="right font-mono">
+                          {activeMemberCount(asset.address)}
+                        </td>
+                        <td data-label="Your share" className="right font-mono">
+                          {share ? formatBps(share.shareBps) : "None"}
+                        </td>
+                        <td data-label="Stated value" className="right font-mono">
+                          {formatUsdc(asset.data.assetValue)}{" "}
+                          <span className="text-[9px] text-muted">
                             {PAYMENT_SYMBOL}
-                          </p>
-                        </div>
-                      </div>
-                      <div className="flex items-center gap-2 font-mono text-[10px] text-muted">
-                        <CircleDollarSign size={12} />
-                        {buyout.data.bidCount} bid
-                        {buyout.data.bidCount === 1 ? "" : "s"}
-                        <ArrowRight size={12} />
-                      </div>
-                    </Link>
-                  );
-                })}
-              </div>
-            </section>
-          ) : null}
+                          </span>
+                        </td>
+                        <td data-label="Exit" className="right">
+                          {exit ? (
+                            <Link
+                              href={`/app/asset/${asset.address}`}
+                              className="inline-flex items-center gap-1.5 text-[10px] text-oxide-ink"
+                            >
+                              <StatusStamp status={exit.data.status} compact />
+                              <ArrowUpRight size={11} />
+                            </Link>
+                          ) : (
+                            <span className="font-mono text-[10px] text-muted">
+                              None
+                            </span>
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            )}
 
-          <section>
-            <div className="mb-4 flex items-end justify-between">
-              <div>
-                <p className="eyebrow">Protocol</p>
-                <h2 className="mt-1 font-display text-[24px] tracking-[-0.03em]">
-                  All tandems
-                </h2>
+            {records.length > 0 ? (
+              <div className="mt-8 border-t border-line pt-5">
+                <div className="flex items-end justify-between border-b border-line pb-2">
+                  <div>
+                    <p className="eyebrow">Record</p>
+                    <h2 className="mt-1 font-display text-[23px] tracking-[-0.03em]">
+                      Recent activity
+                    </h2>
+                  </div>
+                  <Link
+                    href="/app/activity"
+                    className="inline-flex items-center gap-1 text-[10px] text-muted transition-colors hover:text-ink"
+                  >
+                    Full activity <ArrowUpRight size={11} />
+                  </Link>
+                </div>
+                <table className="data-table stack-table">
+                  <thead>
+                    <tr>
+                      <th>Date</th>
+                      <th>Entry</th>
+                      <th>Asset</th>
+                      <th>Detail</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {records.map((record, index) => (
+                      <tr key={`${record.action}-${record.date}-${index}`}>
+                        <td data-label="Date" className="text-[11px] text-muted">
+                          {formatDate(record.date)}
+                        </td>
+                        <td data-label="Entry" className="text-[12px] font-medium">
+                          {record.action}
+                        </td>
+                        <td data-label="Asset" className="text-[11px] text-ink-2">
+                          {record.asset}
+                        </td>
+                        <td data-label="Detail" className="text-[11px] text-ink-2">
+                          {record.detail}
+                        </td>
+                        <td data-label="Status">
+                          <StatusStamp status={record.status} compact />
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
-              <span className="font-mono text-[10px] text-muted">
-                real devnet state
-              </span>
-            </div>
-            <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-              {assets.map((asset) => {
-                const member = memberFor(asset.address, asset.data);
-                const hasBuyout = activeBuyouts.some(
-                  (buyout) => buyout.data.asset === asset.address,
-                );
-                return (
-                  <AssetCard
-                    key={asset.address}
-                    asset={asset.data}
-                    address={asset.address}
-                    members={members
-                      .filter((member) => member.data.asset === asset.address)
-                      .map((member) => member.data)}
-                    yourShareBps={member?.shareBps}
-                    buyoutActive={hasBuyout}
-                  />
-                );
-              })}
-            </div>
+            ) : null}
+
+            {activity.rows.length > 0 ? (
+              <div className="mt-8 border-t border-line pt-5">
+                <div className="flex items-end justify-between border-b border-line pb-2">
+                  <div>
+                    <p className="eyebrow">Signatures</p>
+                    <h2 className="mt-1 font-display text-[23px] tracking-[-0.03em]">
+                      Latest transactions
+                    </h2>
+                  </div>
+                  <Link
+                    href="/app/activity"
+                    className="inline-flex items-center gap-1 text-[10px] text-muted transition-colors hover:text-ink"
+                  >
+                    Full log <ArrowUpRight size={11} />
+                  </Link>
+                </div>
+                <table className="data-table stack-table">
+                  <thead>
+                    <tr>
+                      <th>Time</th>
+                      <th>Instruction</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {activity.rows.slice(0, 4).map((row) => (
+                      <tr key={row.signature}>
+                        <td data-label="Time" className="text-[11px] text-muted">
+                          {row.blockTime ? formatDateTime(row.blockTime) : "None"}
+                        </td>
+                        <td data-label="Instruction" className="text-[11px]">
+                          {formatInstruction(row.instruction)}
+                        </td>
+                        <td data-label="Status">
+                          <StatusStamp
+                            status={row.error ? "Failed" : "Confirmed"}
+                            compact
+                          />
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            ) : null}
           </section>
-        </>
+
+          <aside className="order-2 space-y-6">
+            <section>
+              <div className="flex items-center justify-between border-b border-line pb-2">
+                <p className="eyebrow">Open exits</p>
+                <span className="font-mono text-[10px] text-muted">
+                  {openExits.length}
+                </span>
+              </div>
+              {openExits.length === 0 ? (
+                <p className="py-4 text-[11px] leading-relaxed text-muted">
+                  No exits are open. An active owner can open one from an asset
+                  page.
+                </p>
+              ) : (
+                <div className="divide-y divide-line">
+                  {openExits.map((buyout) => {
+                    const asset = assets.find(
+                      (item) => item.address === buyout.data.asset,
+                    );
+                    return (
+                      <Link
+                        key={buyout.address}
+                        href={`/app/asset/${buyout.data.asset}`}
+                        className="block py-3 transition-colors hover:bg-paper-2"
+                      >
+                        <div className="flex items-start justify-between gap-2">
+                          <p className="min-w-0 truncate text-[12px] font-medium">
+                            {asset?.data.name ?? "Tandem"}
+                          </p>
+                          <StatusStamp status={buyout.data.status} compact />
+                        </div>
+                        <p className="mt-1 font-mono text-[9px] uppercase tracking-[0.06em] text-muted">
+                          reserve {formatUsdc(buyout.data.reservePrice)}{" "}
+                          {PAYMENT_SYMBOL} · seller{" "}
+                          {shortAddress(buyout.data.seller, 3)}
+                        </p>
+                        <Countdown
+                          target={
+                            buyout.data.status === "Committing"
+                              ? buyout.data.commitDeadline
+                              : buyout.data.revealDeadline
+                          }
+                          label={
+                            buyout.data.status === "Committing"
+                              ? "Commit closes in"
+                              : "Reveal closes in"
+                          }
+                          className="mt-2"
+                        />
+                      </Link>
+                    );
+                  })}
+                </div>
+              )}
+            </section>
+
+            <section>
+              <div className="border-b border-line pb-2">
+                <p className="eyebrow">Registry rules</p>
+              </div>
+              <dl className="divide-y divide-line">
+                {[
+                  ["Title", "Held by the Asset PDA"],
+                  ["Bids", "Sealed until the commit window closes"],
+                  ["Settlement", "1 percent fee, atomic share transfer"],
+                ].map(([label, value]) => (
+                  <div key={label} className="py-2.5">
+                    <dt className="font-mono text-[9px] uppercase tracking-[0.08em] text-muted">
+                      {label}
+                    </dt>
+                    <dd className="mt-0.5 text-[11px] leading-relaxed text-ink-2">
+                      {value}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+          </aside>
+        </div>
       )}
     </div>
   );
