@@ -4,6 +4,8 @@ Tandem is a co-ownership protocol for expensive shared assets. Friends and famil
 
 The exit is the product. Any owner can request a buyout at a reserve price. The remaining owners submit sealed bids. The highest revealed bid wins, the seller is paid, and the share transfers in one Solana transaction. No unanimous consent. No lawyer for a $3,000 camper. No group chat negotiation.
 
+Tandem also handles the ending where the group stops owning the asset together. A majority can dissolve the tandem, move the program-held title to a named recipient, and let every owner claim a pro-rata share of the maintenance vault.
+
 ![Landing page](docs/screenshots/landing.png)
 
 ## Status
@@ -11,9 +13,10 @@ The exit is the product. Any owner can request a buyout at a reserve price. The 
 - Program ID on the local validator: `HyASuMve8qLDqzgB42qAafskMX14NBWZRMf1atTEmtpe`
 - Program framework: Anchor 1.2.2 with the standard SPL Token program
 - Frontend: Next.js 16, React 19, `@solana/kit` 8, Wallet Standard
-- Local validator: full lifecycle verified
-- UI buyout flow: verified in a headless browser with real local transactions
-- Devnet deployment: pending about 4 SOL of devnet rent for the program account
+- Local validator: full lifecycle verified, including buyout and dissolution
+- UI flows: buyout, registration, deposits, and dissolution verified in a headless browser with real local transactions
+- Unit tests: 5 Rust tests for math, bounds, and bid commitments
+- Devnet deployment: pending about 4.3 SOL of devnet rent for the program account
 - Security audit: none
 
 ## The problem
@@ -42,6 +45,10 @@ flowchart LR
     D --> E[Remaining owners commit sealed bids]
     E --> F[Reveal bids after the commit window]
     F --> G[Settle and update the cap table]
+    C --> H[Members propose dissolution]
+    H --> I[Majority approves]
+    I --> J[Title moves to a named recipient]
+    J --> K[Owners claim the vault pro rata]
 ```
 
 ![Registry](docs/screenshots/registry.png)
@@ -79,6 +86,7 @@ The app has no backend. It reads accounts from the program and signs transaction
 | `Buyout` | `[b"buyout", asset, buyout_index]` | Seller, reserve, deadlines, highest bid, status |
 | `Bid` | `[b"bid", buyout, bidder]` | Commitment hash, escrow, revealed amount, status |
 | `Expense` | `[b"expense", asset, expense_index]` | Payee, amount, approvals, status |
+| `Dissolution` | `[b"dissolution", asset]` | Proposer, title recipient, approvals, vault snapshot, claim weight, executed flag |
 | Title mint | `[b"title_mint", asset]` | Supply-1 SPL mint, authority is the Asset PDA |
 | USDC vault | `[b"usdc_vault", asset]` | Maintenance fund, owner is the Asset PDA |
 | Title vault | `[b"title_vault", asset]` | Holds the title NFT, owner is the Asset PDA |
@@ -106,6 +114,11 @@ The title mint is a PDA, not a client keypair. Asset creation needs one wallet s
 | `settle_buyout` | none | Pays the seller minus fee, transfers shares, and settles |
 | `expire_buyout` | none | Cancels after the reveal deadline when no valid bid exists |
 | `refund_bid` | none | Returns losing, unrevealed, or unused escrow and closes accounts |
+| `propose_dissolution` | `title_recipient` | Any active owner names a title recipient and opens a weighted vote |
+| `approve_dissolution` | none | Adds the signer's share to the approval weight |
+| `execute_dissolution` | none | At more than 50 percent approval, transfers the title NFT and snapshots the vault |
+| `claim_dissolution_proceeds` | none | Pays one active member their pro-rata share and closes their member record |
+| `cancel_dissolution` | none | Proposer cancels before execution and closes the proposal account |
 
 ### Buyout flow
 
@@ -154,6 +167,41 @@ stateDiagram-v2
     Settled --> [*]
     Cancelled --> [*]
 ```
+
+### Dissolution
+
+Not every tandem ends with one owner buying out another. The group may sell the asset, move it to a family member, or simply stop. Dissolution is the whole-asset exit.
+
+- Any active owner can propose dissolution and name the wallet that should receive the title NFT.
+- Approval is weighted by shares. More than 50 percent is required to execute.
+- Execution transfers the supply-1 title to the recipient and snapshots the maintenance vault.
+- Every active owner can then claim their pro-rata share of the snapshot. The final claim sweeps rounding dust.
+- The proposer can cancel before execution. Canceling closes the proposal account and returns its rent.
+- After execution, deposits, new expenses, buyouts, and new exit markets are closed.
+
+```mermaid
+sequenceDiagram
+    participant Member
+    participant Program
+    participant Token
+
+    Member->>Program: propose_dissolution(title_recipient)
+    Program-->>Program: proposer approval recorded
+
+    Member->>Program: approve_dissolution()
+    Program-->>Program: approval weight > 50 percent
+
+    Member->>Program: execute_dissolution()
+    Program->>Token: transfer title NFT to recipient
+    Program-->>Program: snapshot maintenance vault
+
+    Member->>Program: claim_dissolution_proceeds()
+    Program->>Token: transfer pro-rata USDC
+```
+
+The title recipient does not receive the maintenance vault. Vault claims stay with the cap table, so the member who happens to hold the title cannot take the group's maintenance funds.
+
+![Dissolution](docs/screenshots/dissolution.png)
 
 ![Asset page](docs/screenshots/asset.png)
 
@@ -308,6 +356,12 @@ It checks:
 - settlement, 1 percent fee, share transfer, and authority handover
 - losing bid refund and winner remainder refund
 - double settle rejection
+- dissolution proposed by a minority owner
+- execution rejected below the approval threshold
+- approval by the majority, title transfer, and vault snapshot
+- pro-rata claims by every active member and a zero vault remainder
+- double claim rejection and deposit rejection after dissolution
+- unit tests for basis-point math, string bounds, and commitment binding
 
 The local run completed successfully on 2026-11-28. Run the test before any deployment.
 
@@ -326,7 +380,7 @@ The frontend was driven end to end with Playwright on a local validator. The run
 
 ## Devnet deployment
 
-The program builds to SBF and is tested on a local validator. Deploying to devnet needs about 3.8 to 4.0 SOL for the program account rent because the `.so` file is about 539 KB. The demo asset and token accounts need a small amount more.
+The program builds to SBF and is tested on a local validator. Deploying to devnet needs about 4.3 SOL for the program account rent because the `.so` file is about 618 KB. The demo asset and token accounts need a small amount more.
 
 ```bash
 solana config set --url devnet
@@ -379,7 +433,9 @@ No security audit has been performed. This is a devnet prototype.
 
 - Physical title transfer is off chain. The title NFT is the program's digital deed and a real deployment needs a legal wrapper.
 - The program is upgradeable by the devnet deploy wallet. A production deployment should move the upgrade authority to a multisig and publish reproducible builds.
-- Only existing co-owners can bid. External bidders, partial exits, asset dissolution, and a secondary share market are future work.
+- Only existing co-owners can bid. External bidders, partial exits, and a secondary share market are future work.
+- Dissolution requires a majority of shares to cooperate. A group that cannot reach the threshold stays in its current state.
+- Unclaimed dissolution balances remain in the vault until the owner claims them. There is no admin sweep.
 - Expense approval weight is captured when each member approves. A production version should recompute weight at payment time or clear approvals for members who exit.
 - The demo identities are custodial devnet keys for recording. They are not a production wallet experience.
 - The UI depends on the configured RPC. Use a dedicated devnet RPC for a live demo.
