@@ -64,4 +64,14 @@ pub enum TandemError {
     InvalidStatus,
     #[msg("The vault has insufficient funds")]
     InsufficientVaultFunds,
+    #[msg("The dissolution is not approved")]
+    DissolutionNotApproved,
+    #[msg("The dissolution is already executed")]
+    DissolutionAlreadyExecuted,
+    #[msg("The dissolution is not executed")]
+    DissolutionNotExecuted,
+    #[msg("The title account does not match the asset")]
+    InvalidTitleAccount,
+    #[msg("Invalid title recipient")]
+    InvalidTitleRecipient,
 }
