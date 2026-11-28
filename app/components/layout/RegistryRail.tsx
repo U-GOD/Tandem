@@ -73,11 +73,10 @@ export function RegistryRail({
         {isLoading ? (
           <div className="px-4 py-6">
             <p className="text-[11px] text-muted">Reading registry...</p>
-            <span className="mt-2 block h-px w-full animate-pulse bg-line-strong" />
           </div>
         ) : error ? (
           <div className="px-4 py-6">
-            <p className="text-[11px] text-oxide-ink">Registry unavailable.</p>
+            <p className="text-[11px] text-seal-ink">Registry unavailable.</p>
             <button
               type="button"
               onClick={() => mutate()}
@@ -127,9 +126,8 @@ export function RegistryRail({
                       : `${asset.data.memberCount} owners`}
                   </span>
                   {openExit ? (
-                    <span className="inline-flex items-center gap-1 font-mono text-[9px] uppercase tracking-[0.06em] text-oxide-ink">
-                      <span className="h-1 w-1 rounded-full bg-oxide" />
-                      Exit
+                    <span className="font-mono text-[9px] uppercase tracking-[0.06em] text-seal-ink">
+                      Exit open
                     </span>
                   ) : (
                     <ArrowUpRight
