@@ -143,6 +143,13 @@ export async function findExpensePda(
   ]);
 }
 
+export async function findDissolutionPda(asset: Address): Promise<Address> {
+  return findPda([
+    textEncoder.encode("dissolution"),
+    addressEncoder.encode(asset),
+  ]);
+}
+
 export function buildInstruction(
   name: string,
   args: Record<string, unknown>,
