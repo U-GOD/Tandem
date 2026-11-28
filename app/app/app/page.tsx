@@ -104,7 +104,7 @@ export default function RegistryPage() {
 
       {error ? (
         <div className="py-10">
-          <p className="text-[13px] text-oxide-ink">
+          <p className="text-[13px] text-seal-ink">
             The registry could not be read from the RPC.
           </p>
           <button
@@ -121,8 +121,7 @@ export default function RegistryPage() {
             {isLoading ? (
               <div className="py-12">
                 <p className="text-[12px] text-muted">Reading assets...</p>
-                <span className="mt-3 block h-px w-full animate-pulse bg-line-strong" />
-              </div>
+                      </div>
             ) : assets.length === 0 ? (
               <div className="border-y border-line py-14">
                 <p className="font-display text-[26px] tracking-[-0.03em]">
@@ -203,7 +202,7 @@ export default function RegistryPage() {
                           {exit ? (
                             <Link
                               href={`/app/asset/${asset.address}`}
-                              className="inline-flex items-center gap-1.5 text-[10px] text-oxide-ink"
+                              className="inline-flex items-center gap-1.5 text-[10px] text-seal-ink"
                             >
                               <StatusStamp status={exit.data.status} compact />
                               <ArrowUpRight size={11} />
