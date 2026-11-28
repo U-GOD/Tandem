@@ -67,7 +67,7 @@ export function BidBook({
                         </span>
                       ) : null}
                       {highest ? (
-                        <span className="font-mono text-[8px] uppercase tracking-[0.06em] text-oxide-ink">
+                        <span className="font-mono text-[8px] uppercase tracking-[0.06em] text-seal-ink">
                           highest
                         </span>
                       ) : null}
