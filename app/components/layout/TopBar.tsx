@@ -37,11 +37,8 @@ export function TopBar({
           </div>
         </div>
         <div className="flex shrink-0 items-center gap-3">
-          <span className="hidden items-center gap-1.5 sm:inline-flex">
-            <span className="h-1.5 w-1.5 rounded-full bg-moss" />
-            <span className="font-mono text-[9px] uppercase tracking-[0.08em] text-muted">
-              {CLUSTER}
-            </span>
+          <span className="hidden font-mono text-[9px] uppercase tracking-[0.08em] text-muted sm:inline">
+            {CLUSTER}
           </span>
           <WalletButton />
         </div>
