@@ -1,0 +1,17 @@
+node_modules/
+.next/
+target/
+dist/
+.env
+.env.local
+*.log
+.anchor/
+.demo-keys.json
+test-ledger/
+app/.vercel/
+app/public/demo-keys.json
+.test-ledger/
+app/.next/
+app/node_modules/
+tests/node_modules/
+*.tsbuildinfo
