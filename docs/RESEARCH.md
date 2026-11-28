@@ -1,4 +1,4 @@
-# Dev3pack Solana Hackathon — Research, Concepts, and Selection
+# Dev3pack Solana Hackathon - Research, Concepts, and Selection
 
 Date: 2026-11-28
 Author: product/protocol team
@@ -153,7 +153,7 @@ unanimous consent or a lawyer.**
 
 Scoring weights: originality 20%, user demand 20%, Solana necessity 15%, demo quality 15%,
 technical sophistication 10%, differentiation 8%, competitive landscape 4%, feasibility 4%,
-long-term potential 2%, winning potential 2%. Scores are 1–10; weighted total is out of 10.
+long-term potential 2%, winning potential 2%. Scores are 1-10; weighted total is out of 10.
 
 | # | Concept | Category | One-sentence thesis | Weighted |
 |---|---|---|---|---|
@@ -174,7 +174,7 @@ long-term potential 2%, winning potential 2%. Scores are 1–10; weighted total 
 
 ### 3.1 Detailed profiles
 
-#### 1. Tandem — co-ownership with a programmatic exit
+#### 1. Tandem - co-ownership with a programmatic exit
 
 1. **Name:** Tandem.
 2. **One-sentence:** Tandem lets friends and families co-own expensive assets, track shares
@@ -198,9 +198,9 @@ long-term potential 2%, winning potential 2%. Scores are 1–10; weighted total 
    settlement, refunds.
 9. **Accounts / PDAs:** `Asset`, `Member`, `Buyout`, `Bid`, `Expense`, `Config`; USDC vault,
    title vault, bid escrow vaults.
-10. **Instructions / transitions:** `create_asset` → `join_asset` → `activate_asset` →
-    `deposit_funds` / `propose_expense` / `approve_expense` → `request_buyout` →
-    `commit_bid` → `reveal_bid` → `settle_buyout` → `refund_bid`.
+10. **Instructions / transitions:** `create_asset` -> `join_asset` -> `activate_asset` ->
+    `deposit_funds` / `propose_expense` / `approve_expense` -> `request_buyout` ->
+    `commit_bid` -> `reveal_bid` -> `settle_buyout` -> `refund_bid`.
 11. **SDKs / integrations:** Anchor 1.2.x, SPL Token, `@solana/kit` 8, Wallet Standard,
     LiteSVM/Anchor tests, devnet USDC-like mint, optional Metaplex metadata later.
 12. **Frontend:** Editorial asset page with photography, share ring, member ledger, expense
@@ -220,7 +220,7 @@ long-term potential 2%, winning potential 2%. Scores are 1–10; weighted total 
 17. **Differentiation:** The **exit layer**, not the ownership ledger. "Own together, exit
     fairly."
 
-#### 2. Kith — savings circles with portable credit
+#### 2. Kith - savings circles with portable credit
 
 1. **Name:** Kith.
 2. **One-sentence:** Kith is a rotating savings circle where members bid for early payout and
@@ -255,7 +255,7 @@ long-term potential 2%, winning potential 2%. Scores are 1–10; weighted total 
     wallet demo friction.
 17. **Differentiation:** Credit portability + discount auction, not just custody.
 
-#### 3. Fairground — sealed-bid fair drops
+#### 3. Fairground - sealed-bid fair drops
 
 1. **Name:** Fairground.
 2. **One-sentence:** Fairground is a fair-drop protocol where buyers submit sealed bids and
@@ -286,7 +286,7 @@ long-term potential 2%, winning potential 2%. Scores are 1–10; weighted total 
 16. **Weaknesses:** Crowded ticketing category; legal/consumer protection; organizer adoption.
 17. **Differentiation:** Enforceable fairness and resale caps, not another mint page.
 
-#### 4. Harberger — self-assessed co-ownership
+#### 4. Harberger - self-assessed co-ownership
 
 1. **Name:** Harberger.
 2. **One-sentence:** Co-owners set a live price for their share and can be bought out at that
@@ -313,7 +313,7 @@ long-term potential 2%, winning potential 2%. Scores are 1–10; weighted total 
 16. **Weaknesses:** Consumer comprehension, tax enforcement, fairness perceptions.
 17. **Differentiation:** Continuous liquidity vs. episodic auctions.
 
-#### 5. Accord — Solana small-claims court
+#### 5. Accord - Solana small-claims court
 
 1. **Name:** Accord.
 2. **One-sentence:** Accord is a Solana-native arbitration protocol for small disputes, with
@@ -325,7 +325,7 @@ long-term potential 2%, winning potential 2%. Scores are 1–10; weighted total 
    micro-disputes; centralized platforms are siloed; legal courts are uneconomical below
    thousands of dollars.
 6. **Core innovation:** Micro-arbitration panels with staked jurors, commit-reveal votes, and
-   appeal escalation, priced for $20–$5,000 disputes.
+   appeal escalation, priced for $20-$5,000 disputes.
 7. **Why Solana is essential:** Cheap votes, fast finality, low fees make 3-juror panels
    viable.
 8. **On-chain program functionality:** Case escrow, juror staking, random selection, evidence
@@ -344,7 +344,7 @@ long-term potential 2%, winning potential 2%. Scores are 1–10; weighted total 
 16. **Weaknesses:** Complexity, legal enforceability, existing Accord research, cold start.
 17. **Differentiation:** Micro-dispute economics and Solana speed.
 
-#### 6. Mutual — P2P insurance pools for gig workers
+#### 6. Mutual - P2P insurance pools for gig workers
 
 1. **Name:** Mutual.
 2. **One-sentence:** Mutual lets gig workers pool small premiums to cover device loss and
@@ -372,7 +372,7 @@ long-term potential 2%, winning potential 2%. Scores are 1–10; weighted total 
 16. **Weaknesses:** Regulatory, actuarial, cold start, fraud.
 17. **Differentiation:** Community risk pools with transparent reserves.
 
-#### 7. Assembly — platform cooperative OS
+#### 7. Assembly - platform cooperative OS
 
 1. **Name:** Assembly.
 2. **One-sentence:** Assembly is an operating system for worker-owned platform cooperatives:
@@ -401,7 +401,7 @@ long-term potential 2%, winning potential 2%. Scores are 1–10; weighted total 
 16. **Weaknesses:** B2B sales, legal complexity, less consumer-demo magic.
 17. **Differentiation:** Co-op accounting, not generic DAO tooling.
 
-#### 8. Heirloom — programmable inheritance
+#### 8. Heirloom - programmable inheritance
 
 1. **Name:** Heirloom.
 2. **One-sentence:** Heirloom is a dead-man's switch estate plan with guardians, conditional
@@ -428,7 +428,7 @@ long-term potential 2%, winning potential 2%. Scores are 1–10; weighted total 
 16. **Weaknesses:** Crowded hackathon category; macabre; trust assumptions.
 17. **Differentiation:** Conditional releases and guardian quorum.
 
-#### 9. Layby — on-chain layaway
+#### 9. Layby - on-chain layaway
 
 1. **Name:** Layby.
 2. **One-sentence:** Layby lets buyers pay for a product in installments, with the merchant
@@ -453,7 +453,7 @@ long-term potential 2%, winning potential 2%. Scores are 1–10; weighted total 
 16. **Weaknesses:** BNPL incumbents; commerce integration; regulatory.
 17. **Differentiation:** Installment-native escrow for the unbanked.
 
-#### 10. Pact — group plans with conditional commitments
+#### 10. Pact - group plans with conditional commitments
 
 1. **Name:** Pact.
 2. **One-sentence:** Pact lets friends commit money to a group plan, vote on bookings, and get
@@ -478,7 +478,7 @@ long-term potential 2%, winning potential 2%. Scores are 1–10; weighted total 
 16. **Weaknesses:** Group wallet vibe; crowded social finance.
 17. **Differentiation:** Conditional refund waterfall.
 
-#### 11. FanOwn — fan-owned sports club
+#### 11. FanOwn - fan-owned sports club
 
 1. **Name:** FanOwn.
 2. **One-sentence:** FanOwn lets supporters co-own a local sports club with real governance
@@ -505,7 +505,7 @@ long-term potential 2%, winning potential 2%. Scores are 1–10; weighted total 
 16. **Weaknesses:** Regulatory, niche, legal.
 17. **Differentiation:** Real ownership, not fan tokens.
 
-#### 12. Civic — participatory budgeting
+#### 12. Civic - participatory budgeting
 
 1. **Name:** Civic.
 2. **One-sentence:** Civic lets a community allocate a real budget through quadratic signaling
@@ -529,7 +529,7 @@ long-term potential 2%, winning potential 2%. Scores are 1–10; weighted total 
 16. **Weaknesses:** Adoption, identity, low urgency.
 17. **Differentiation:** Execution, not just signaling.
 
-#### 13. Provenance — verified purchase reviews
+#### 13. Provenance - verified purchase reviews
 
 1. **Name:** Provenance.
 2. **One-sentence:** Provenance is a verified review protocol where a reviewer proves they
@@ -552,7 +552,7 @@ long-term potential 2%, winning potential 2%. Scores are 1–10; weighted total 
 16. **Weaknesses:** Platform adoption, privacy, low technical moat.
 17. **Differentiation:** Purchase-proof, not another review site.
 
-#### 14. Timebank — community time credits
+#### 14. Timebank - community time credits
 
 1. **Name:** Timebank.
 2. **One-sentence:** Timebank lets neighbors exchange services using time credits, with
@@ -595,8 +595,8 @@ comprehension and feasibility, not because the mechanism is weak.
   neutral referee. The demo shows an exit in seconds, not weeks.
 - **What makes it differentiated:** The exit mechanism and the consumer experience, not the
   cap table.
-- **Can it be demonstrated in under 3 minutes?** Yes: request exit → two sealed bids →
-  settle → updated cap table.
+- **Can it be demonstrated in under 3 minutes?** Yes: request exit -> two sealed bids ->
+  settle -> updated cap table.
 
 ### 4.2 Kith
 
