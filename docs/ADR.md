@@ -3,7 +3,7 @@
 Short records of the decisions that shape Tandem. The full product rationale is
 in `docs/RESEARCH.md` and `docs/ARCHITECTURE.md`.
 
-## ADR-001 — Anchor 1.2.2, not Pinocchio
+## ADR-001 - Anchor 1.2.2, not Pinocchio
 
 **Decision:** Build the program with Anchor 1.2.2.
 
@@ -16,7 +16,7 @@ safety rails in a hackathon window.
 **Consequences:** Slightly larger program and higher compute than a hand-written
 native program. The `.so` is ~534 KB and the devnet rent is ~3.8 SOL.
 
-## ADR-002 — Standard SPL Token for the MVP
+## ADR-002 - Standard SPL Token for the MVP
 
 **Decision:** Use the standard SPL Token program for devUSDC and the title NFT.
 
@@ -28,7 +28,7 @@ SPL mint with app-level metadata stored in the Asset PDA.
 **Consequences:** No transfer-hook resale restrictions or confidential amounts in
 v1. Token-2022 is a future extension for royalty enforcement and private bids.
 
-## ADR-003 — Title mint is a PDA, not a client keypair
+## ADR-003 - Title mint is a PDA, not a client keypair
 
 **Decision:** Derive the title mint as `[b"title_mint", asset]` and the asset as
 `[b"asset", creator, asset_nonce]`.
@@ -42,7 +42,7 @@ makes the program the custodian by construction.
 address is deterministic from the asset. The title NFT cannot be minted again
 because the program has no second mint instruction.
 
-## ADR-004 — Sealed-bid buyout, not an open auction
+## ADR-004 - Sealed-bid buyout, not an open auction
 
 **Decision:** Use a commit-reveal sealed-bid auction among existing co-owners.
 
@@ -54,7 +54,7 @@ The seller sets a reserve; the highest revealed bid wins.
 window, and the risk of unrevealed bids. Unrevealed escrow is refundable after
 the deadline. The MVP does not support external bidders or partial exits.
 
-## ADR-005 — 1% protocol fee on settlement
+## ADR-005 - 1% protocol fee on settlement
 
 **Decision:** Charge 100 bps on the winning bid, paid to `Config.treasury`.
 
@@ -65,7 +65,7 @@ event.
 **Consequences:** The treasury must have a token account for the payment mint.
 The fee is fixed at initialization in the MVP; governance is future work.
 
-## ADR-006 — One payment mint per deployment
+## ADR-006 - One payment mint per deployment
 
 **Decision:** Store `treasury_mint` in `Config`; reject assets with other mints.
 
@@ -76,7 +76,7 @@ external faucet.
 **Consequences:** A multi-stablecoin deployment needs a config/treasury per mint
 or a more general fee router.
 
-## ADR-007 — No backend; the app reads Solana directly
+## ADR-007 - No backend; the app reads Solana directly
 
 **Decision:** The Next.js app talks to the program via RPC. No database or
 custodial backend.
@@ -89,7 +89,7 @@ Activity is read from signatures and accounts.
 performance. A production version should add an indexer and webhooks for
 notifications, while keeping custody on-chain.
 
-## ADR-008 — Demo identities for recording
+## ADR-008 - Demo identities for recording
 
 **Decision:** Generate three devnet/localnet keypairs in
 `app/public/demo-keys.json` and expose a role switcher.
@@ -101,7 +101,7 @@ are clearly labeled devnet-only.
 **Consequences:** The file is gitignored and must be removed for production. The
 demo is custodial by design; real users use Wallet Standard.
 
-## ADR-009 — Local validator as the source of truth
+## ADR-009 - Local validator as the source of truth
 
 **Decision:** Run the full lifecycle on `solana-test-validator` before devnet.
 
@@ -112,7 +112,7 @@ execution. Devnet deployment is a separate, final step.
 **Consequences:** The local ledger is disposable. Devnet must be seeded again
 with the same script. The local screenshots are labeled Localnet.
 
-## ADR-010 — Upgradeable devnet program
+## ADR-010 - Upgradeable devnet program
 
 **Decision:** Deploy with the default upgrade authority (the deploy wallet).
 
