@@ -1,6 +1,6 @@
 # Tandem Demo Script
 
-Target length: 2:45. Hard limit: 3:00.
+Target length: 2:50. Hard limit: 3:00.
 
 ## Pre-demo checklist
 
@@ -62,8 +62,8 @@ The app is a registry, not a dashboard.
 ### 0:35 to 1:00 - The live folio
 
 **Visual:** Open `/app`. Demo mode as Alex. Click the Airstream in the registry
-table. Show the asset header, ownership bar, cap table, maintenance ledger, and
-the exit market rail.
+table. Show the asset header, cap-table summary, maintenance ledger, dissolution
+section, and the exit market rail.
 
 **Voiceover:**
 
@@ -115,17 +115,28 @@ Click **Settle buyout** and confirm.
 70%, Sam at 30%, Alex is Exited. Show the settlement receipt and the Explorer
 link.
 
-### 2:20 to 2:40 - Why Solana
+### 2:20 to 2:37 - The other ending (optional)
+
+**Visual:** Scroll to the dissolution section. If you recorded a proposal in
+advance, show the approvals and the title recipient. Otherwise show the empty
+state and the threshold copy.
+
+**Voiceover:**
+
+> A buyout is one ending. The other is dissolution. A majority can name a
+> recipient for the title, move it out of the program vault, and let every owner
+> claim their share of the maintenance fund. No orphaned title, no treasurer.
+
+### 2:37 to 2:50 - Why Solana
 
 **Visual:** Cut to the program Explorer page or the landing protocol section.
 
 **Voiceover:**
 
 > The auction, escrow, and share transfer settled in seconds for a fraction of
-> a cent. The title never left the program vault. That is only practical on a
-> chain with fast finality and low fees.
+> a cent. That is only practical on a chain with fast finality and low fees.
 
-### 2:40 to 3:00 - Close
+### 2:50 to 3:00 - Close
 
 **Visual:** Landing page, then the GitHub README.
 
@@ -146,6 +157,10 @@ The recorded flow should include:
 5. `reveal_bid` by Riley
 6. `settle_buyout` by any wallet
 7. Optional: `refund_bid` by Sam
+8. Optional: `propose_dissolution` by an active owner
+9. Optional: `approve_dissolution` by a second owner
+10. Optional: `execute_dissolution`
+11. Optional: `claim_dissolution_proceeds`
 
 All signatures are visible in the transaction receipts and Explorer links. Do
 not fabricate or edit signatures.
@@ -161,7 +176,7 @@ not fabricate or edit signatures.
 7. Reveal both bids, cutting the waits.
 8. Settle.
 9. Cap table after settlement.
-10. Activity page or Explorer cutaway.
+10. Dissolution panel or Explorer cutaway.
 11. Landing close.
 
 ## Fallback plan
