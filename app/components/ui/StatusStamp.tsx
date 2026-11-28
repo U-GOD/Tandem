@@ -6,6 +6,7 @@ const statusMap: Record<string, { label: string; tone: "plain" | "quiet" | "seal
   Buyout: { label: "Exit open", tone: "seal" },
   Committing: { label: "Commit open", tone: "seal" },
   Revealing: { label: "Reveal open", tone: "seal" },
+  "Reveal closed": { label: "Reveal closed", tone: "quiet" },
   Settled: { label: "Settled", tone: "plain" },
   Cancelled: { label: "Cancelled", tone: "quiet" },
   Pending: { label: "Pending", tone: "quiet" },
