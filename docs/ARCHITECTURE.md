@@ -1,4 +1,4 @@
-# Tandem — Product and Protocol Architecture
+# Tandem - Product and Protocol Architecture
 
 Status: implementation specification
 Date: 2026-11-28
@@ -36,7 +36,7 @@ The tagline: **Own things together. Exit without the drama.**
 
 ### 3.1 Primary user
 
-A small group of 2–8 people who already know each other and are buying or already own an
+A small group of 2-8 people who already know each other and are buying or already own an
 asset together. The organizer is the "steward" who creates the asset and sells shares. The
 other co-owners join via an invite link.
 
@@ -61,8 +61,8 @@ other co-owners join via an invite link.
 ### 4.1 Landing page
 
 - Editorial hero with a real camper/cabin/boat image.
-- One-sentence value proposition and a three-step explanation: "Create a tandem → Invite
-  co-owners → Exit through a buyout."
+- One-sentence value proposition and a three-step explanation: "Create a tandem -> Invite
+  co-owners -> Exit through a buyout."
 - A live devnet asset card as proof.
 - Clear "Launch app" and "View GitHub" actions.
 - No fake metrics, no fake testimonials, no token price.
@@ -73,15 +73,15 @@ Routes:
 
 | Route | Purpose |
 |---|---|
-| `/app` | Dashboard: your tandems, open buyouts, recent activity |
-| `/app/create` | Multi-step asset creation |
-| `/app/asset/[address]` | Asset overview, members, ledger, expenses, buyout |
-| `/app/join/[address]` | Invite page to buy shares |
-| `/app/activity` | User-level activity across assets |
-| `/app/settings` | Network, wallet, demo mode, program IDs |
+| `/app` | Registry: every tandem, open exits, recent records, latest signatures |
+| `/app/create` | Single-page asset registration with a live draft preview |
+| `/app/asset/[address]` | Asset folio: cap table, maintenance, dissolution, deed, record, exit market |
+| `/app/activity` | Registry-wide record and decoded program signatures |
 
-Navigation: left sidebar on desktop, bottom tab bar on mobile. Network badge always visible
-("Devnet"). Wallet button top-right.
+Navigation: a top utility bar, a registry rail indexing live tandems, and a persistent exit
+market on the asset page. On mobile the rail opens as a drawer and the exit market moves
+directly below the asset header. The network label is always visible. The wallet control is
+top right.
 
 ### 4.3 Asset page
 
@@ -89,25 +89,26 @@ Header: asset photo, name, category, status badge, asset value, your share.
 
 Primary panels:
 
-1. **Ownership ring** — a circular diagram of member shares. Hover/tap a segment to see the
-   member and share. Center shows total shares (100%) and member count.
-2. **Your position** — share %, contributed capital, claim on sale, exit button.
-3. **Vault** — USDC balance, maintenance contributions, pending expenses.
-4. **Buyout** — if active: countdown, reserve, your bid status, commit/reveal/settle actions.
-   If none: "Request exit" for members.
-5. **Ledger** — real on-chain activity: joins, expense payments, buyout commits/reveals,
-   settlement, refunds. Each row links to Solana Explorer.
-6. **Documents** — title NFT mint, document hash, asset metadata hash, program ID.
+1. **Asset header** - photo, name, description, status, stated value, your share, vault
+   balance, authority, document fingerprint.
+2. **Cap table** - a plain proportional summary line and a member table with role, share,
+   contributed capital, and status. Exiting shares remain visible.
+3. **Maintenance** - vault balance, deposit form, expense proposals, weighted approvals,
+   and payment status.
+4. **Dissolution** - whole-asset exit: proposal, weighted approvals, title transfer, and
+   pro-rata claims.
+5. **Deed and record** - identifiers, title mint, vault addresses, document hash, and a
+   derived record of on-chain events.
+6. **Exit market** - persistent right rail on desktop: request, sealed bids, reveal,
+   settlement, cancellation, expiry, and refunds.
 
 ### 4.4 Create flow
 
-Steps:
-
-1. **Asset** — name, category, description, photo URL, document hash (optional).
-2. **Ownership** — asset value in devUSDC, creator's retained share (min 10%), share price
-   preview.
-3. **Review** — summary, fees, what happens on exit.
-4. **Create** — wallet signs `create_asset`; the title NFT is minted into the program vault.
+A single document-like registration form shows the asset record as it will appear in the
+registry. The form captures name, category, description, photo URL, stated value, and a
+local document hash. A live draft preview updates as the fields change. One confirmation
+dialog summarizes the record, then the wallet signs `create_asset`; the title NFT is minted
+into the program vault.
 
 ### 4.5 Join flow
 
@@ -117,21 +118,32 @@ Steps:
 
 ### 4.6 Buyout flow
 
-1. **Request** — seller sets a reserve price and commit/reveal windows.
-2. **Commit** — each remaining member submits a sealed bid. The UI explains that the bid is
+1. **Request** - seller sets a reserve price and commit/reveal windows.
+2. **Commit** - each remaining member submits a sealed bid. The UI explains that the bid is
    hidden until reveal and the USDC is escrowed.
-3. **Reveal** — each bidder reveals amount + salt. The UI shows only whether the bid is valid,
+3. **Reveal** - each bidder reveals amount + salt. The UI shows only whether the bid is valid,
    not the amount, until settlement.
-4. **Settle** — anyone can settle after the reveal deadline. The winner pays the seller, the
+4. **Settle** - anyone can settle after the reveal deadline. The winner pays the seller, the
    share transfers, and the cap table updates.
-5. **Refund** — losing bidders reclaim their escrow; the winner reclaims any unused escrow.
+5. **Refund** - losing bidders reclaim their escrow; the winner reclaims any unused escrow.
 
-### 4.7 States
+### 4.7 Dissolution flow
+
+1. **Propose** - an active owner names the wallet that will receive the title NFT.
+2. **Approve** - active members approve; weight is their share in basis points.
+3. **Execute** - once approval is above 50 percent, anyone can transfer the title NFT and
+   snapshot the maintenance vault.
+4. **Claim** - each active member claims their pro-rata share. The final claim sweeps
+   rounding dust.
+5. **Cancel** - the proposer can cancel before execution; the proposal account closes and
+   its rent returns.
+
+### 4.8 States
 
 - Wallet not connected.
 - Wrong network.
 - No tandems (empty state with create CTA).
-- Loading (skeletons, not spinners everywhere).
+- Loading (plain text, not decorative skeletons).
 - Transaction pending / confirmed / failed (with explorer link and error message).
 - Buyout commit phase / reveal phase / settling / settled / cancelled.
 - Insufficient devUSDC balance.
@@ -186,7 +198,7 @@ Seeds: `[b"config"]`
 
 #### Asset
 
-Seeds: `[b"asset", title_mint.key().as_ref()]`
+Seeds: `[b"asset", creator.key().as_ref(), &asset_nonce.to_le_bytes()]`
 
 | Field | Type | Notes |
 |---|---|---|
@@ -221,7 +233,7 @@ Seeds: `[b"member", asset.key().as_ref(), owner.key().as_ref()]`
 |---|---|---|
 | asset | Pubkey | |
 | owner | Pubkey | |
-| share_bps | u16 | 0–10,000 |
+| share_bps | u16 | 0-10,000 |
 | contributed | u64 | primary purchase amount |
 | joined_at | i64 | |
 | status | MemberStatus | Active, Exiting, Exited |
@@ -285,6 +297,27 @@ Seeds: `[b"expense", asset.key().as_ref(), &asset.expense_index.to_le_bytes()]`
 | created_at | i64 | |
 | bump | u8 | |
 
+#### Dissolution
+
+Seeds: `[b"dissolution", asset.key().as_ref()]`
+
+| Field | Type | Notes |
+|---|---|---|
+| asset | Pubkey | |
+| proposer | Pubkey | member who opened the proposal |
+| title_recipient | Pubkey | wallet that receives the title NFT |
+| approvals | Vec<Pubkey> (max 8) | members who approved |
+| approval_weight_bps | u16 | sum of approver shares |
+| vault_snapshot | u64 | maintenance balance at execution |
+| claimed_weight_bps | u16 | sum of shares that have claimed |
+| executed | bool | title has transferred |
+| created_at | i64 | |
+| executed_at | i64 | 0 before execution |
+| bump | u8 | |
+
+One proposal PDA exists per asset at a time. Canceling closes it, so a new proposal can be
+opened later. Execution keeps the PDA so owners can claim their shares.
+
 ### 5.5 PDA relationships
 
 ```text
@@ -296,6 +329,7 @@ Asset (title_mint)
   ├── title_vault (token account, owner = Asset PDA, amount = 1)
   ├── Member (asset, owner)  × 2..8
   ├── Expense (asset, index) × N
+  ├── Dissolution (asset)
   └── Buyout (asset, index)
         └── Bid (buyout, bidder)
               └── bid_vault (token account, owner = Bid PDA)
@@ -453,14 +487,36 @@ Behavior:
 - Mark status Refunded (or WonRefunded).
 - Emit `BidRefunded`.
 
-#### `dissolve_asset(sale_price, buyer)` — stretch
+#### `propose_dissolution(title_recipient: Pubkey)`
 
-- All members must sign (remaining_accounts) or a supermajority vote.
-- Transfer title NFT from title_vault to buyer.
-- Transfer sale_price from buyer to asset vault.
-- Distribute pro-rata to members.
-- Mark Dissolved.
-- Not required for the demo; document as future work.
+- Any active member may propose while the asset is Active.
+- The proposer is recorded as approved with their current share weight.
+- Creates the `Dissolution` PDA; fails if one already exists.
+
+#### `approve_dissolution()`
+
+- Only active members may approve, once each.
+- Adds the member's current share to `approval_weight_bps`.
+
+#### `execute_dissolution()`
+
+- Requires approval weight > 50 percent, asset Active, and the recipient token account to
+  match the stored recipient and title mint.
+- Transfers the supply-1 title NFT from the program vault to the recipient.
+- Snapshots the maintenance vault and marks the asset Dissolved.
+
+#### `claim_dissolution_proceeds()`
+
+- Requires the asset to be Dissolved and the dissolution executed.
+- Pays `vault_snapshot * share_bps / 10_000`; the final claim sends the remaining vault
+  balance to sweep rounding dust.
+- Zeroes the member share, marks the member Exited, and adds the weight to
+  `claimed_weight_bps`.
+
+#### `cancel_dissolution()`
+
+- Only the proposer, only before execution.
+- Closes the proposal PDA and returns rent to the proposer.
 
 ### 5.7 State transitions
 
@@ -470,7 +526,7 @@ Funding --activate--> Active --request_buyout--> Buyout --settle--> Active
    |                                  |                                |
    +----------------------------------+--------------------------------+
                                       +--cancel--> Active
-Active --dissolve--> Dissolved
+Active --execute_dissolution--> Dissolved
 
 Member:
 Active --request_buyout--> Exiting --settle--> Exited
@@ -506,6 +562,10 @@ Committed --reveal--> Revealed --settle(winner)--> Won --refund--> Refunded
 | `MathOverflow` | checked arithmetic |
 | `InvalidDeadline` | windows too short |
 | `NoHighestBid` | settle without bids |
+| `DissolutionNotApproved` | approval weight is not above 50 percent |
+| `DissolutionAlreadyExecuted` | title has already moved |
+| `DissolutionNotExecuted` | claim before the title transfer |
+| `InvalidTitleRecipient` / `InvalidTitleAccount` | recipient or token account mismatch |
 
 ### 5.9 Security invariants
 
@@ -523,6 +583,11 @@ Committed --reveal--> Revealed --settle(winner)--> Won --refund--> Refunded
 12. The asset authority cannot change shares or value after activation.
 13. Rent-exempt accounts; close unused accounts to return rent.
 14. The program is upgradeable by a devnet authority; the README states this.
+15. Dissolution executes only with approval weight > 50 percent and an Active asset.
+16. The title recipient is stored at proposal time and checked against the recipient token
+    account authority at execution.
+17. A member can claim dissolution proceeds once; the member status and zero share prevent
+    replay, and the final claim cannot exceed the vault balance.
 
 ### 5.10 Attack surface review
 
@@ -618,18 +683,20 @@ The banner says: "Demo identities are devnet-only. Never use for real funds."
 
 ### 6.6 Visual system
 
-- **Palette:** paper `#F6F1E7`, ink `#171512`, terracotta `#C0563B`, olive `#66705A`,
-  sand `#E6DAC8`, muted `#8A8175`, line `#D8CCBA`, white `#FFFDF8`.
-- **Type:** `Fraunces` (display), `Inter` (UI), `IBM Plex Mono` (addresses/numbers).
-- **Layout:** 12-column editorial grid; 1px rules; generous whitespace; square-ish corners
-  (6–10px); no gradients, no glow, no glassmorphism.
-- **Imagery:** one strong photo per asset; desaturated, warm. Use local images with
-  attribution. No random animated backgrounds.
-- **Motion:** subtle 120–200ms fades and height transitions; countdown ticks; no confetti.
-- **Data display:** numbers in tabular mono; shares as percentages with one decimal; USDC
-  amounts with 2 decimals; addresses truncated with copy.
-- **Empty states:** illustrated with a simple line drawing or a typographic note, plus a
-  clear CTA.
+- **Palette:** mineral paper `#E8E9E3`, ink `#101413`, oxblood signal `#6F2431`, cool
+  sand `#D9DDD6`, muted `#68716B`, line `#CDD2CC`.
+- **Type:** `Fraunces` (display), `Inter` (UI and tabular figures). Two families only.
+- **Layout:** top utility bar, registry rail, document-like asset folio, persistent exit
+  market. Hairline rules, plain tables, square corners (2-4px), no gradients, no glow, no
+  glassmorphism.
+- **Status:** typographic labels only. No colored pills, dots, progress rings, or decorative
+  indicators.
+- **Imagery:** one strong photo per asset. Use local images with attribution. No animated
+  backgrounds.
+- **Motion:** only functional transitions and countdown ticks; no confetti.
+- **Data display:** numbers use tabular figures; shares as percentages with one decimal;
+  USDC amounts with 2 decimals; addresses truncated with copy.
+- **Empty states:** a typographic note and a clear CTA, not an illustration.
 - **Error states:** plain language, what happened, what to do next, error code in a details
   disclosure.
 
@@ -691,20 +758,20 @@ local validator. Tests:
 
 ## 10. Demo script (under 3 minutes)
 
-1. **0:00–0:20 — Problem.** A camper van, three friends, one wants out. The group chat is not
+1. **0:00-0:20 - Problem.** A camper van, three friends, one wants out. The group chat is not
    a market. The title is in one person's name.
-2. **0:20–0:40 — Product.** Tandem holds the title NFT and the money, tracks shares, and lets
+2. **0:20-0:40 - Product.** Tandem holds the title NFT and the money, tracks shares, and lets
    any owner exit through a sealed-bid buyout.
-3. **0:40–1:05 — The asset.** Show the live asset: 1974 VW Westfalia, 3 owners, 40/30/30,
+3. **0:40-1:05 - The asset.** Show the live asset: 1974 VW Westfalia, 3 owners, 40/30/30,
    3,000 devUSDC value, 240 devUSDC maintenance vault, one paid repair expense. Point to the
    title NFT and program ID.
-4. **1:05–1:35 — Exit request.** As Alex, request an exit with a 1,100 devUSDC reserve. Show
+4. **1:05-1:35 - Exit request.** As Alex, request an exit with a 1,100 devUSDC reserve. Show
    the countdown and the locked share.
-5. **1:35–2:15 — Sealed bids.** As Sam, commit 1,250 devUSDC (escrowed). As Riley, commit
+5. **1:35-2:15 - Sealed bids.** As Sam, commit 1,250 devUSDC (escrowed). As Riley, commit
    1,400 devUSDC. Reveal both. Show that the amounts were hidden until reveal.
-6. **2:15–2:40 — Settlement.** Settle. Alex receives 1,386 devUSDC (1% fee). Riley's share
+6. **2:15-2:40 - Settlement.** Settle. Alex receives 1,386 devUSDC (1% fee). Riley's share
    becomes 60%; Sam 30%; Alex 0%. Show the updated ring and the explorer links.
-7. **2:40–3:00 — Why Solana / close.** "The auction, escrow, and title transfer settle in
+7. **2:40-3:00 - Why Solana / close.** "The auction, escrow, and title transfer settle in
    seconds for pennies. Tandem is the exit layer for co-ownership: campers today, homes,
    boats, and equipment next."
 
@@ -723,16 +790,16 @@ local validator. Tests:
 
 ## 12. Milestones
 
-1. **M0 — Toolchain and scaffold** (30 min): Solana/Anchor installed, `anchor init`, Next.js
+1. **M0 - Toolchain and scaffold** (30 min): Solana/Anchor installed, `anchor init`, Next.js
    app, git init, docs.
-2. **M1 — Program core** (2 h): Config, Asset, Member, create/join/activate; build; tests.
-3. **M2 — Buyout core** (2 h): request/commit/reveal/settle/refund; tests.
-4. **M3 — Expenses** (45 min): deposit/propose/approve; tests.
-5. **M4 — Devnet deploy + seed** (45 min): deploy, mint devUSDC, demo asset.
-6. **M5 — Frontend shell + design system** (1.5 h): landing, app shell, wallet/demo mode.
-7. **M6 — Asset/create/join flows** (2 h): reads, transactions, states.
-8. **M7 — Buyout UI** (1.5 h): countdown, commit/reveal/settle, toasts.
-9. **M8 — Polish + README + demo** (1.5 h): responsive, empty/error states, docs, video
+2. **M1 - Program core** (2 h): Config, Asset, Member, create/join/activate; build; tests.
+3. **M2 - Buyout core** (2 h): request/commit/reveal/settle/refund; tests.
+4. **M3 - Expenses** (45 min): deposit/propose/approve; tests.
+5. **M4 - Devnet deploy + seed** (45 min): deploy, mint devUSDC, demo asset.
+6. **M5 - Frontend shell + design system** (1.5 h): landing, app shell, wallet/demo mode.
+7. **M6 - Asset/create/join flows** (2 h): reads, transactions, states.
+8. **M7 - Buyout UI** (1.5 h): countdown, commit/reveal/settle, toasts.
+9. **M8 - Polish + README + demo** (1.5 h): responsive, empty/error states, docs, video
    script.
 
 Total: ~12 hours of estimated work; the critical path is program + buyout + deploy. If time
