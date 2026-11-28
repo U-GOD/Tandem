@@ -657,6 +657,191 @@ async function main() {
     "double settle",
   );
 
+  console.log("\n11. Dissolution");
+  const dissolution = pda(
+    [Buffer.from("dissolution"), asset.toBuffer()],
+    "dissolution",
+  );
+  const buyer2TitleAta = await createAssociatedTokenAccount(
+    connection,
+    admin,
+    titleMint,
+    buyer2.publicKey,
+  );
+  await program.methods
+    .proposeDissolution(buyer2.publicKey)
+    .accounts({
+      proposer: buyer2.publicKey,
+      config,
+      asset,
+      proposerMember: buyer2Member,
+      dissolution,
+      systemProgram: SystemProgram.programId,
+    })
+    .signers([buyer2])
+    .rpc();
+  let dissolutionAccount = await program.account.dissolution.fetch(dissolution);
+  console.log(
+    "  proposed by buyer2, approval weight:",
+    dissolutionAccount.approvalWeightBps,
+  );
+
+  await expectFail(
+    program.methods
+      .executeDissolution()
+      .accounts({
+        executor: admin.publicKey,
+        config,
+        asset,
+        dissolution,
+        titleVault,
+        titleRecipient: buyer2.publicKey,
+        recipientTitleAccount: buyer2TitleAta,
+        usdcVault,
+        tokenProgram: TOKEN_PROGRAM_ID,
+      })
+      .rpc(),
+    "execute before dissolution approval",
+  );
+
+  await program.methods
+    .approveDissolution()
+    .accounts({
+      approver: creator.publicKey,
+      asset,
+      approverMember: creatorMember,
+      dissolution,
+    })
+    .rpc();
+  dissolutionAccount = await program.account.dissolution.fetch(dissolution);
+  console.log("  approval weight after creator:", dissolutionAccount.approvalWeightBps);
+
+  await expectFail(
+    program.methods
+      .approveDissolution()
+      .accounts({
+        approver: buyer2.publicKey,
+        asset,
+        approverMember: buyer2Member,
+        dissolution,
+      })
+      .signers([buyer2])
+      .rpc(),
+    "double dissolution approval",
+  );
+
+  const vaultBeforeDissolution = (await getAccount(connection, usdcVault)).amount;
+  await program.methods
+    .executeDissolution()
+    .accounts({
+      executor: admin.publicKey,
+      config,
+      asset,
+      dissolution,
+      titleVault,
+      titleRecipient: buyer2.publicKey,
+      recipientTitleAccount: buyer2TitleAta,
+      usdcVault,
+      tokenProgram: TOKEN_PROGRAM_ID,
+    })
+    .rpc();
+  assetAccount = await program.account.asset.fetch(asset);
+  dissolutionAccount = await program.account.dissolution.fetch(dissolution);
+  console.log(
+    "  asset status:",
+    Object.keys(assetAccount.status)[0],
+    "vault snapshot:",
+    dissolutionAccount.vaultSnapshot.toString(),
+  );
+  console.log(
+    "  title recipient balance:",
+    (await getAccount(connection, buyer2TitleAta)).amount.toString(),
+    "program title vault:",
+    (await getAccount(connection, titleVault)).amount.toString(),
+  );
+  if (
+    BigInt(vaultBeforeDissolution.toString()) !==
+    BigInt(dissolutionAccount.vaultSnapshot.toString())
+  ) {
+    throw new Error("vault snapshot does not match the pre-dissolution balance");
+  }
+
+  await expectFail(
+    program.methods
+      .depositFunds(new BN(1_000_000))
+      .accounts({
+        owner: creator.publicKey,
+        asset,
+        member: creatorMember,
+        ownerUsdc: creatorAta,
+        usdcVault,
+        tokenProgram: TOKEN_PROGRAM_ID,
+      })
+      .rpc(),
+    "deposit after dissolution",
+  );
+
+  const creatorBeforeClaim = (await getAccount(connection, creatorAta)).amount;
+  const buyer2BeforeClaim = (await getAccount(connection, buyer2Ata)).amount;
+  await program.methods
+    .claimDissolutionProceeds()
+    .accounts({
+      owner: creator.publicKey,
+      asset,
+      dissolution,
+      member: creatorMember,
+      usdcVault,
+      ownerUsdc: creatorAta,
+      tokenProgram: TOKEN_PROGRAM_ID,
+    })
+    .rpc();
+  await program.methods
+    .claimDissolutionProceeds()
+    .accounts({
+      owner: buyer2.publicKey,
+      asset,
+      dissolution,
+      member: buyer2Member,
+      usdcVault,
+      ownerUsdc: buyer2Ata,
+      tokenProgram: TOKEN_PROGRAM_ID,
+    })
+    .signers([buyer2])
+    .rpc();
+
+  const creatorClaimed =
+    (await getAccount(connection, creatorAta)).amount - creatorBeforeClaim;
+  const buyer2Claimed =
+    (await getAccount(connection, buyer2Ata)).amount - buyer2BeforeClaim;
+  dissolutionAccount = await program.account.dissolution.fetch(dissolution);
+  console.log("  creator claimed:", creatorClaimed.toString());
+  console.log("  buyer2 claimed:", buyer2Claimed.toString());
+  console.log(
+    "  claimed weight:",
+    dissolutionAccount.claimedWeightBps,
+    "vault remainder:",
+    (await getAccount(connection, usdcVault)).amount.toString(),
+  );
+  if (dissolutionAccount.claimedWeightBps !== 10_000) {
+    throw new Error("dissolution claims did not reach the full cap table");
+  }
+
+  await expectFail(
+    program.methods
+      .claimDissolutionProceeds()
+      .accounts({
+        owner: creator.publicKey,
+        asset,
+        dissolution,
+        member: creatorMember,
+        usdcVault,
+        ownerUsdc: creatorAta,
+        tokenProgram: TOKEN_PROGRAM_ID,
+      })
+      .rpc(),
+    "double dissolution claim",
+  );
+
   console.log("\nTandem lifecycle complete.");
   console.log("Asset:", asset.toBase58());
   console.log("Title mint:", titleMint.toBase58());
