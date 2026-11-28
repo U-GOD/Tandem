@@ -90,9 +90,9 @@ export function DeedBlock({
         </div>
       </dl>
       <p className="mt-3 text-[10px] leading-relaxed text-muted">
-        The title NFT is held in a token account owned by the Asset PDA. The
-        authority can update metadata, but no single owner can move the title or
-        drain the maintenance vault outside the program rules.
+        {asset.status === "Dissolved"
+          ? "The title NFT has left the program vault. The asset remains on the registry as a closed account, and the maintenance vault is claimable by its active owners."
+          : "The title NFT is held in a token account owned by the Asset PDA. The authority can update metadata, but no single owner can move the title or drain the maintenance vault outside the program rules."}
       </p>
     </section>
   );
