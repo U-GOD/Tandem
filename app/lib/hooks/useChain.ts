@@ -20,19 +20,6 @@ export function useTokenBalance(vault: Address | null | undefined) {
   };
 }
 
-export function useSignatures(account: Address | null | undefined) {
-  const { rpc, version } = useSolana();
-  const { data, error, isLoading } = useSWR(
-    account ? ["signatures", account, version] : null,
-    () =>
-      rpc
-        .getSignaturesForAddress(address(account!), { limit: 20 })
-        .send(),
-    { revalidateOnFocus: false },
-  );
-  return { signatures: data ?? [], error, isLoading };
-}
-
 export function useNow() {
   const [now, setNow] = useState(() => Math.floor(Date.now() / 1000));
   useEffect(() => {
