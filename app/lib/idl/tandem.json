@@ -103,6 +103,87 @@
       "args": []
     },
     {
+      "name": "approve_dissolution",
+      "discriminator": [
+        27,
+        118,
+        141,
+        238,
+        218,
+        144,
+        188,
+        130
+      ],
+      "accounts": [
+        {
+          "name": "approver",
+          "signer": true
+        },
+        {
+          "name": "asset",
+          "relations": [
+            "approver_member",
+            "dissolution"
+          ]
+        },
+        {
+          "name": "approver_member",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  109,
+                  101,
+                  109,
+                  98,
+                  101,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "asset"
+              },
+              {
+                "kind": "account",
+                "path": "approver"
+              }
+            ]
+          }
+        },
+        {
+          "name": "dissolution",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  100,
+                  105,
+                  115,
+                  115,
+                  111,
+                  108,
+                  117,
+                  116,
+                  105,
+                  111,
+                  110
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "asset"
+              }
+            ]
+          }
+        }
+      ],
+      "args": []
+    },
+    {
       "name": "approve_expense",
       "discriminator": [
         189,
@@ -227,6 +308,161 @@
         {
           "name": "buyout",
           "writable": true
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "cancel_dissolution",
+      "discriminator": [
+        195,
+        105,
+        249,
+        141,
+        243,
+        68,
+        208,
+        83
+      ],
+      "accounts": [
+        {
+          "name": "proposer",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "dissolution"
+          ]
+        },
+        {
+          "name": "asset",
+          "relations": [
+            "dissolution"
+          ]
+        },
+        {
+          "name": "dissolution",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  100,
+                  105,
+                  115,
+                  115,
+                  111,
+                  108,
+                  117,
+                  116,
+                  105,
+                  111,
+                  110
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "asset"
+              }
+            ]
+          }
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "claim_dissolution_proceeds",
+      "discriminator": [
+        131,
+        54,
+        245,
+        7,
+        19,
+        127,
+        59,
+        4
+      ],
+      "accounts": [
+        {
+          "name": "owner",
+          "signer": true,
+          "relations": [
+            "member"
+          ]
+        },
+        {
+          "name": "asset",
+          "relations": [
+            "dissolution",
+            "member"
+          ]
+        },
+        {
+          "name": "dissolution",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  100,
+                  105,
+                  115,
+                  115,
+                  111,
+                  108,
+                  117,
+                  116,
+                  105,
+                  111,
+                  110
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "asset"
+              }
+            ]
+          }
+        },
+        {
+          "name": "member",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  109,
+                  101,
+                  109,
+                  98,
+                  101,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "asset"
+              },
+              {
+                "kind": "account",
+                "path": "owner"
+              }
+            ]
+          }
+        },
+        {
+          "name": "usdc_vault",
+          "writable": true
+        },
+        {
+          "name": "owner_usdc",
+          "writable": true
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
         }
       ],
       "args": []
@@ -676,6 +912,98 @@
       ]
     },
     {
+      "name": "execute_dissolution",
+      "discriminator": [
+        31,
+        219,
+        232,
+        222,
+        228,
+        119,
+        217,
+        38
+      ],
+      "accounts": [
+        {
+          "name": "executor",
+          "signer": true
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "asset",
+          "writable": true,
+          "relations": [
+            "dissolution"
+          ]
+        },
+        {
+          "name": "dissolution",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  100,
+                  105,
+                  115,
+                  115,
+                  111,
+                  108,
+                  117,
+                  116,
+                  105,
+                  111,
+                  110
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "asset"
+              }
+            ]
+          }
+        },
+        {
+          "name": "title_vault",
+          "writable": true
+        },
+        {
+          "name": "title_recipient"
+        },
+        {
+          "name": "recipient_title_account",
+          "writable": true
+        },
+        {
+          "name": "usdc_vault",
+          "writable": true
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        }
+      ],
+      "args": []
+    },
+    {
       "name": "expire_buyout",
       "discriminator": [
         59,
@@ -930,6 +1258,114 @@
         {
           "name": "shares_bps",
           "type": "u16"
+        }
+      ]
+    },
+    {
+      "name": "propose_dissolution",
+      "discriminator": [
+        170,
+        74,
+        225,
+        9,
+        163,
+        112,
+        62,
+        171
+      ],
+      "accounts": [
+        {
+          "name": "proposer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "asset",
+          "relations": [
+            "proposer_member"
+          ]
+        },
+        {
+          "name": "proposer_member",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  109,
+                  101,
+                  109,
+                  98,
+                  101,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "asset"
+              },
+              {
+                "kind": "account",
+                "path": "proposer"
+              }
+            ]
+          }
+        },
+        {
+          "name": "dissolution",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  100,
+                  105,
+                  115,
+                  115,
+                  111,
+                  108,
+                  117,
+                  116,
+                  105,
+                  111,
+                  110
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "asset"
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "title_recipient",
+          "type": "pubkey"
         }
       ]
     },
@@ -1643,6 +2079,19 @@
       ]
     },
     {
+      "name": "Dissolution",
+      "discriminator": [
+        29,
+        231,
+        196,
+        179,
+        41,
+        146,
+        235,
+        115
+      ]
+    },
+    {
       "name": "Expense",
       "discriminator": [
         49,
@@ -1772,6 +2221,71 @@
         203,
         139,
         2
+      ]
+    },
+    {
+      "name": "DissolutionApproved",
+      "discriminator": [
+        34,
+        216,
+        222,
+        82,
+        249,
+        246,
+        209,
+        56
+      ]
+    },
+    {
+      "name": "DissolutionCancelled",
+      "discriminator": [
+        139,
+        201,
+        8,
+        190,
+        49,
+        197,
+        179,
+        153
+      ]
+    },
+    {
+      "name": "DissolutionClaimed",
+      "discriminator": [
+        130,
+        207,
+        228,
+        241,
+        60,
+        95,
+        152,
+        98
+      ]
+    },
+    {
+      "name": "DissolutionExecuted",
+      "discriminator": [
+        94,
+        252,
+        96,
+        62,
+        75,
+        65,
+        144,
+        44
+      ]
+    },
+    {
+      "name": "DissolutionProposed",
+      "discriminator": [
+        41,
+        20,
+        29,
+        201,
+        61,
+        107,
+        94,
+        146
       ]
     },
     {
@@ -2008,6 +2522,31 @@
       "code": 6030,
       "name": "InsufficientVaultFunds",
       "msg": "The vault has insufficient funds"
+    },
+    {
+      "code": 6031,
+      "name": "DissolutionNotApproved",
+      "msg": "The dissolution is not approved"
+    },
+    {
+      "code": 6032,
+      "name": "DissolutionAlreadyExecuted",
+      "msg": "The dissolution is already executed"
+    },
+    {
+      "code": 6033,
+      "name": "DissolutionNotExecuted",
+      "msg": "The dissolution is not executed"
+    },
+    {
+      "code": 6034,
+      "name": "InvalidTitleAccount",
+      "msg": "The title account does not match the asset"
+    },
+    {
+      "code": 6035,
+      "name": "InvalidTitleRecipient",
+      "msg": "Invalid title recipient"
     }
   ],
   "types": [
@@ -2508,6 +3047,180 @@
           {
             "name": "bump",
             "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Dissolution",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "asset",
+            "type": "pubkey"
+          },
+          {
+            "name": "proposer",
+            "type": "pubkey"
+          },
+          {
+            "name": "title_recipient",
+            "type": "pubkey"
+          },
+          {
+            "name": "approvals",
+            "type": {
+              "vec": "pubkey"
+            }
+          },
+          {
+            "name": "approval_weight_bps",
+            "type": "u16"
+          },
+          {
+            "name": "vault_snapshot",
+            "type": "u64"
+          },
+          {
+            "name": "claimed_weight_bps",
+            "type": "u16"
+          },
+          {
+            "name": "executed",
+            "type": "bool"
+          },
+          {
+            "name": "created_at",
+            "type": "i64"
+          },
+          {
+            "name": "executed_at",
+            "type": "i64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "DissolutionApproved",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "dissolution",
+            "type": "pubkey"
+          },
+          {
+            "name": "approver",
+            "type": "pubkey"
+          },
+          {
+            "name": "approval_weight_bps",
+            "type": "u16"
+          }
+        ]
+      }
+    },
+    {
+      "name": "DissolutionCancelled",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "asset",
+            "type": "pubkey"
+          },
+          {
+            "name": "dissolution",
+            "type": "pubkey"
+          },
+          {
+            "name": "proposer",
+            "type": "pubkey"
+          }
+        ]
+      }
+    },
+    {
+      "name": "DissolutionClaimed",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "asset",
+            "type": "pubkey"
+          },
+          {
+            "name": "dissolution",
+            "type": "pubkey"
+          },
+          {
+            "name": "member",
+            "type": "pubkey"
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          },
+          {
+            "name": "claimed_weight_bps",
+            "type": "u16"
+          }
+        ]
+      }
+    },
+    {
+      "name": "DissolutionExecuted",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "asset",
+            "type": "pubkey"
+          },
+          {
+            "name": "dissolution",
+            "type": "pubkey"
+          },
+          {
+            "name": "title_recipient",
+            "type": "pubkey"
+          },
+          {
+            "name": "vault_snapshot",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "DissolutionProposed",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "asset",
+            "type": "pubkey"
+          },
+          {
+            "name": "dissolution",
+            "type": "pubkey"
+          },
+          {
+            "name": "proposer",
+            "type": "pubkey"
+          },
+          {
+            "name": "title_recipient",
+            "type": "pubkey"
+          },
+          {
+            "name": "approval_weight_bps",
+            "type": "u16"
           }
         ]
       }
