@@ -1,28 +1,30 @@
 import clsx from "clsx";
 import type { ButtonHTMLAttributes } from "react";
 
-type Variant = "primary" | "secondary" | "ghost" | "danger" | "quiet" | "light";
+type Variant = "primary" | "oxide" | "secondary" | "ghost" | "link" | "light" | "danger";
 type Size = "sm" | "md" | "lg";
 
 const variants: Record<Variant, string> = {
   primary:
     "bg-ink text-cream border border-ink hover:bg-ink-2 disabled:bg-muted disabled:border-muted",
+  oxide:
+    "bg-oxide text-cream border border-oxide hover:bg-oxide-ink disabled:bg-muted disabled:border-muted",
   secondary:
-    "bg-transparent text-ink border border-line-strong hover:border-ink hover:bg-paper-2 disabled:text-muted",
+    "bg-transparent text-ink border border-line-strong hover:border-ink hover:bg-paper-2 disabled:text-muted disabled:border-line",
   ghost:
     "bg-transparent text-ink border border-transparent hover:bg-sand-2 disabled:text-muted",
-  danger:
-    "bg-transparent text-terracotta border border-terracotta hover:bg-terracotta hover:text-cream disabled:text-muted disabled:border-line",
-  quiet:
-    "bg-sand-2 text-ink border border-transparent hover:bg-sand disabled:text-muted",
+  link:
+    "bg-transparent text-ink border border-transparent underline decoration-line-strong underline-offset-4 hover:decoration-ink disabled:text-muted",
   light:
     "bg-cream text-ink border border-cream hover:bg-paper-2 disabled:bg-sand disabled:text-muted",
+  danger:
+    "bg-transparent text-oxide-ink border border-oxide/40 hover:border-oxide hover:bg-oxide-soft disabled:text-muted disabled:border-line",
 };
 
 const sizes: Record<Size, string> = {
-  sm: "h-8 px-3 text-[12px]",
-  md: "h-10 px-4 text-[13px]",
-  lg: "h-12 px-6 text-[14px]",
+  sm: "h-8 px-2.5 text-[11px]",
+  md: "h-9 px-3.5 text-[12px]",
+  lg: "h-11 px-5 text-[13px]",
 };
 
 export function buttonClasses(
@@ -31,7 +33,7 @@ export function buttonClasses(
   className?: string,
 ) {
   return clsx(
-    "inline-flex items-center justify-center gap-2 rounded-sm font-medium tracking-[-0.01em] transition-colors duration-150 focus-ring disabled:cursor-not-allowed",
+    "inline-flex items-center justify-center gap-2 rounded-xs font-medium tracking-[-0.005em] transition-colors duration-140 focus-ring disabled:cursor-not-allowed",
     variants[variant],
     sizes[size],
     className,
@@ -57,6 +59,7 @@ export function Button({
     <button
       className={buttonClasses(variant, size, className)}
       disabled={disabled || loading}
+      aria-busy={loading || undefined}
       {...props}
     >
       {loading ? (
