@@ -98,6 +98,20 @@ export type ExpenseAccount = {
   bump: number;
 };
 
+export type DissolutionAccount = {
+  asset: Address;
+  proposer: Address;
+  titleRecipient: Address;
+  approvals: Address[];
+  approvalWeightBps: number;
+  vaultSnapshot: bigint;
+  claimedWeightBps: number;
+  executed: boolean;
+  createdAt: bigint;
+  executedAt: bigint;
+  bump: number;
+};
+
 export type ConfigAccount = {
   admin: Address;
   treasury: Address;
@@ -113,6 +127,7 @@ export type DecodedAccount =
   | { kind: "Buyout"; address: Address; data: BuyoutAccount }
   | { kind: "Bid"; address: Address; data: BidAccount }
   | { kind: "Expense"; address: Address; data: ExpenseAccount }
+  | { kind: "Dissolution"; address: Address; data: DissolutionAccount }
   | { kind: "Config"; address: Address; data: ConfigAccount };
 
 const camel = (key: string) =>
@@ -228,6 +243,8 @@ export async function fetchAllAccounts(
       } else if (name === "Expense") {
         data.status = normalizeStatus<ExpenseStatus>(data.status);
         decoded.push({ kind: "Expense", address: item.pubkey, data });
+      } else if (name === "Dissolution") {
+        decoded.push({ kind: "Dissolution", address: item.pubkey, data });
       } else if (name === "Config") {
         decoded.push({ kind: "Config", address: item.pubkey, data });
       }
