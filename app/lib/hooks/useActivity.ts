@@ -23,39 +23,35 @@ export function useActivity(limit = 12) {
           commitment: "confirmed",
         })
         .send();
-      return Promise.all(
-        signatures.map(async (signature): Promise<ActivityRow> => {
-          try {
-            const transaction = (await rpc
-              .getTransaction(signature.signature, {
-                maxSupportedTransactionVersion: 0,
-                encoding: "json",
-                commitment: "confirmed",
-              })
-              .send()) as any;
-            const logs: string[] = transaction?.meta?.logMessages ?? [];
-            const line = logs.find((item) => item.includes("Instruction:"));
-            const instruction = line
-              ? line.split("Instruction:")[1]?.trim() ?? null
-              : null;
-            return {
-              signature: signature.signature,
-              blockTime: signature.blockTime,
-              error: signature.err,
-              instruction,
-            };
-          } catch {
-            return {
-              signature: signature.signature,
-              blockTime: signature.blockTime,
-              error: signature.err,
-              instruction: null,
-            };
-          }
-        }),
-      );
+      const rows: ActivityRow[] = [];
+      for (const signature of signatures) {
+        let instruction: string | null = null;
+        try {
+          const transaction = (await rpc
+            .getTransaction(signature.signature, {
+              maxSupportedTransactionVersion: 0,
+              encoding: "json",
+              commitment: "confirmed",
+            })
+            .send()) as any;
+          const logs: string[] = transaction?.meta?.logMessages ?? [];
+          const line = logs.find((item) => item.includes("Instruction:"));
+          instruction = line
+            ? line.split("Instruction:")[1]?.trim() ?? null
+            : null;
+        } catch {
+          instruction = null;
+        }
+        rows.push({
+          signature: signature.signature,
+          blockTime: signature.blockTime,
+          error: signature.err,
+          instruction,
+        });
+      }
+      return rows;
     },
-    { revalidateOnFocus: false, shouldRetryOnError: false, refreshInterval: 15000 },
+    { revalidateOnFocus: false, shouldRetryOnError: false },
   );
   return { rows: data ?? [], error, isLoading };
 }
