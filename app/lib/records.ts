@@ -51,6 +51,31 @@ export function buildRegistryRecords(
   }
 
   for (const account of accounts) {
+    if (account.kind !== "Dissolution") continue;
+    if (assetFilter && account.data.asset !== assetFilter) continue;
+    const asset = assetMap.get(account.data.asset);
+    if (!asset) continue;
+    records.push({
+      date: account.data.createdAt,
+      action: "Dissolution proposed",
+      asset: asset.name,
+      assetAddress: account.data.asset,
+      detail: `Title to ${names[account.data.titleRecipient] ?? shortAddress(account.data.titleRecipient, 4)}; ${formatBps(account.data.approvalWeightBps)} approved.`,
+      status: "Proposed",
+    });
+    if (account.data.executed) {
+      records.push({
+        date: account.data.executedAt,
+        action: "Dissolution executed",
+        asset: asset.name,
+        assetAddress: account.data.asset,
+        detail: `Title transferred; ${formatUsdc(account.data.vaultSnapshot)} ${PAYMENT_SYMBOL} claimable pro rata.`,
+        status: "Dissolved",
+      });
+    }
+  }
+
+  for (const account of accounts) {
     if (account.kind !== "Buyout") continue;
     if (assetFilter && account.data.asset !== assetFilter) continue;
     const asset = assetMap.get(account.data.asset);
