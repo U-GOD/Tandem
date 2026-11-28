@@ -2,7 +2,6 @@ import Link from "next/link";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
-import { OwnershipBar } from "@/components/ui/OwnershipBar";
 import { StatusStamp } from "@/components/ui/StatusStamp";
 import { buttonClasses } from "@/components/ui/Button";
 import { PAYMENT_SYMBOL, PROGRAM_ID } from "@/lib/constants";
@@ -10,11 +9,7 @@ import { shortAddress } from "@/lib/format";
 
 const repo = "https://github.com/U-GOD/Tandem";
 
-const specimenMembers = [
-  { label: "Alex", shareBps: 4_000, color: "#a64b32" },
-  { label: "Sam", shareBps: 3_000, color: "#5d6a50" },
-  { label: "Riley", shareBps: 3_000, color: "#a9854f" },
-];
+
 
 const caseRows = [
   {
@@ -87,7 +82,7 @@ export default function Home() {
       <main>
         <section className="border-b border-line">
           <div className="mx-auto grid max-w-[1240px] gap-10 px-5 py-12 sm:px-8 lg:grid-cols-[1.02fr_0.98fr] lg:items-center lg:gap-14 lg:py-16">
-            <div className="animate-rise">
+            <div>
               <div className="flex items-center gap-3">
                 <span className="eyebrow">Tandem / shared asset registry</span>
                 <span className="h-px w-8 bg-line-strong" />
@@ -100,7 +95,7 @@ export default function Home() {
                 <br />
                 together.
                 <br />
-                <span className="italic text-oxide">Exit</span> without
+                <span className="italic text-seal">Exit</span> without
                 <br />
                 the drama.
               </h1>
@@ -126,7 +121,7 @@ export default function Home() {
               </div>
             </div>
 
-            <div className="animate-rise [animation-delay:100ms]">
+            <div>
               <div className="border border-line bg-paper-2">
                 <div className="flex items-center justify-between border-b border-line px-3 py-2">
                   <p className="eyebrow">Specimen folio / 001</p>
@@ -163,7 +158,11 @@ export default function Home() {
                   </div>
 
                   <div className="mt-4 border-t border-line pt-3">
-                    <OwnershipBar members={specimenMembers} />
+                    <div className="flex items-baseline justify-between gap-3 font-mono text-[10px] text-muted">
+                      <span>Alex 40.0%</span>
+                      <span>Sam 30.0%</span>
+                      <span>Riley 30.0%</span>
+                    </div>
                   </div>
 
                   <div className="mt-4 border-t border-line pt-3">
@@ -190,7 +189,7 @@ export default function Home() {
                         <p className="font-mono text-[8px] uppercase tracking-[0.06em] text-muted">
                           Seller net
                         </p>
-                        <p className="mt-0.5 font-mono text-[12px] text-oxide-ink">
+                        <p className="mt-0.5 font-mono text-[12px] text-seal-ink">
                           1,386
                         </p>
                       </div>
@@ -215,7 +214,7 @@ export default function Home() {
               <h2 className="mt-2 max-w-[360px] font-display text-[clamp(1.9rem,3.2vw,2.8rem)] leading-[1.02] tracking-[-0.04em]">
                 Easy to start.
                 <br />
-                <span className="italic text-oxide">Hard to leave.</span>
+                <span className="italic text-seal">Hard to leave.</span>
               </h2>
               <p className="mt-4 max-w-[330px] text-[12px] leading-relaxed text-muted">
                 Co-ownership fails at the exit, not at the purchase. Tandem makes
@@ -250,7 +249,7 @@ export default function Home() {
               <h2 className="mt-2 max-w-[420px] font-display text-[clamp(1.9rem,3.2vw,2.8rem)] leading-[1.02] tracking-[-0.04em]">
                 A sealed-bid exit,
                 <br />
-                <span className="italic text-oxide">not a negotiation.</span>
+                <span className="italic text-seal">not a negotiation.</span>
               </h2>
               <div className="mt-5 border-t border-line">
                 {mechanism.map((step) => (
