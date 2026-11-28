@@ -323,43 +323,43 @@ export function ExitMarket({
     await run("Refund bid escrow", instructions);
   };
 
-  const status = activeBuyout?.data.status ?? latestBuyout?.data.status ?? "Active";
-  const title = !latestBuyout
-    ? "No exit open"
-    : activeBuyout
-      ? commitOpen
-        ? "Sealed bids are open."
-        : revealOpen
-          ? "Reveal your bid."
-          : "Ready to settle."
-      : latestBuyout.data.status === "Settled"
-        ? "Share transferred."
-        : "Exit cancelled.";
+  const dissolved = asset.status === "Dissolved";
+  const status = dissolved
+    ? "Dissolved"
+    : (activeBuyout?.data.status ?? latestBuyout?.data.status ?? "Active");
+  const title = dissolved
+    ? "Tandem dissolved."
+    : !latestBuyout
+      ? "No exit open"
+      : activeBuyout
+        ? commitOpen
+          ? "Sealed bids are open."
+          : revealOpen
+            ? "Reveal your bid."
+            : "Ready to settle."
+        : latestBuyout.data.status === "Settled"
+          ? "Share transferred."
+          : "Exit cancelled.";
 
-  const subcopy = !latestBuyout
-    ? "An active owner can set a reserve and open a sealed-bid window."
-    : activeBuyout
-      ? commitOpen
-        ? "The amount stays hidden until the commit window closes."
-        : revealOpen
-          ? "Bids are public now. The highest revealed bid wins."
-          : "The reveal window has closed. Settle the market to move the share."
-      : latestBuyout.data.status === "Settled"
-        ? "The seller was paid and the cap table updated."
-        : "The seller share was unlocked.";
-
-  const marketTone =
-    status === "Committing" || status === "Revealing"
-      ? "border-t-oxide"
-      : status === "Settled"
-        ? "border-t-moss"
-        : "border-t-line-strong";
+  const subcopy = dissolved
+    ? "The title has left the program vault. Individual exits are closed and the remaining vault is claimable through dissolution."
+    : !latestBuyout
+      ? "An active owner can set a reserve and open a sealed-bid window."
+      : activeBuyout
+        ? commitOpen
+          ? "The amount stays hidden until the commit window closes."
+          : revealOpen
+            ? "Bids are public now. The highest revealed bid wins."
+            : "The reveal window has closed. Settle the market to move the share."
+        : latestBuyout.data.status === "Settled"
+          ? "The seller was paid and the cap table updated."
+          : "The seller share was unlocked.";
 
   return (
     <section
       id="exit-market"
       data-testid="exit-market"
-      className={`border border-line bg-paper-2 border-t-2 ${marketTone} lg:sticky lg:top-[72px]`}
+      className="border border-line bg-paper-2 lg:sticky lg:top-[72px]"
     >
       <div className="border-b border-line px-4 py-4">
         <div className="flex items-center justify-between gap-2">
@@ -508,7 +508,7 @@ export function ExitMarket({
                       />
                     ) : null}
                     {myBid.data.status === "Committed" && settleReady ? (
-                      <p className="text-[11px] leading-relaxed text-oxide-ink">
+                      <p className="text-[11px] leading-relaxed text-seal-ink">
                         The reveal window closed. This bid cannot win. Refund
                         the escrow below.
                       </p>
@@ -528,7 +528,7 @@ export function ExitMarket({
                       </div>
                     ) : null}
                     {myBid.data.status === "Won" ? (
-                      <p className="text-[11px] leading-relaxed text-moss-ink">
+                      <p className="text-[11px] leading-relaxed text-ink">
                         You won this exit. The share transfer is reflected in
                         the cap table.
                       </p>
@@ -561,7 +561,7 @@ export function ExitMarket({
                 {canSettle ? (
                   <Button
                     type="button"
-                    variant="oxide"
+                    variant="seal"
                     className="w-full"
                     onClick={() => setSettleConfirm(true)}
                     disabled={pending}
@@ -639,7 +639,11 @@ export function ExitMarket({
           </>
         ) : (
           <>
-            {asset.status === "Funding" ? (
+            {dissolved ? (
+              <p className="text-[11px] leading-relaxed text-muted">
+                No new exit market can open after dissolution.
+              </p>
+            ) : asset.status === "Funding" ? (
               <p className="text-[11px] leading-relaxed text-muted">
                 Activate the tandem after the first co-owners join. The exit
                 market opens once the asset is active.
@@ -687,7 +691,7 @@ export function ExitMarket({
           { label: "Protocol fee", value: `${formatUsdc(fee)} ${PAYMENT_SYMBOL}` },
         ]}
         confirmLabel="Settle buyout"
-        variant="oxide"
+        variant="seal"
         pending={pending}
         onConfirm={async () => {
           try {
