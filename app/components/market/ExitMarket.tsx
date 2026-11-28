@@ -326,7 +326,13 @@ export function ExitMarket({
   const dissolved = asset.status === "Dissolved";
   const status = dissolved
     ? "Dissolved"
-    : (activeBuyout?.data.status ?? latestBuyout?.data.status ?? "Active");
+    : activeBuyout
+      ? commitOpen
+        ? "Committing"
+        : revealOpen
+          ? "Revealing"
+          : "Reveal closed"
+      : (latestBuyout?.data.status ?? "Active");
   const title = dissolved
     ? "Tandem dissolved."
     : !latestBuyout
