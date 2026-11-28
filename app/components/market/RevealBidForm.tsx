@@ -81,7 +81,7 @@ export function RevealBidForm({
         </Field>
         <Button
           type="button"
-          variant="oxide"
+          variant="seal"
           className="w-full"
           onClick={submit}
           disabled={pending}
@@ -105,7 +105,7 @@ export function RevealBidForm({
           { label: "Salt", value: `${salt.slice(0, 10)}...${salt.slice(-6)}` },
         ]}
         confirmLabel="Reveal bid"
-        variant="oxide"
+        variant="seal"
         pending={pending}
         onConfirm={async () => {
           try {
