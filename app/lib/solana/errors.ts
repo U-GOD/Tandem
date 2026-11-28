@@ -30,6 +30,11 @@ const messages: Record<string, string> = {
   ShareOverflow: "The share transfer would exceed 100 percent.",
   InvalidStatus: "The tandem is not in the right state for this action.",
   InsufficientVaultFunds: "The maintenance vault does not have enough devUSDC.",
+  DissolutionNotApproved: "More than half of the cap table must approve before the title can move.",
+  DissolutionAlreadyExecuted: "This dissolution has already been executed.",
+  DissolutionNotExecuted: "The title has not been transferred yet.",
+  InvalidTitleAccount: "The title token account does not match this tandem.",
+  InvalidTitleRecipient: "Enter a valid title recipient.",
 };
 
 export function humanizeError(error: unknown): string {
