@@ -26,6 +26,7 @@ import {
   findBidVaultPda,
   findBuyoutPda,
   findConfigPda,
+  findDissolutionPda,
   findExpensePda,
   findMemberPda,
   findTitleMintPda,
@@ -59,16 +60,37 @@ export async function createAtaInstruction(
   owner: Address,
   payerSigner?: TransactionSigner | null,
 ): Promise<Instruction> {
+  return createAtaForMintInstruction(payer, owner, paymentMintAddress(), payerSigner);
+}
+
+export async function findAtaForMint(
+  owner: Address,
+  mint: Address,
+): Promise<Address> {
   const [ata] = await findAssociatedTokenPda({
     owner,
-    mint: paymentMintAddress(),
+    mint,
+    tokenProgram: TOKEN_PROGRAM_ADDRESS,
+  });
+  return ata;
+}
+
+export async function createAtaForMintInstruction(
+  payer: Address,
+  owner: Address,
+  mint: Address,
+  payerSigner?: TransactionSigner | null,
+): Promise<Instruction> {
+  const [ata] = await findAssociatedTokenPda({
+    owner,
+    mint,
     tokenProgram: TOKEN_PROGRAM_ADDRESS,
   });
   return getCreateAssociatedTokenIdempotentInstruction({
     payer: payerSigner ?? createNoopSigner(payer),
     ata,
     owner,
-    mint: paymentMintAddress(),
+    mint,
     systemProgram: SYSTEM_PROGRAM_ADDRESS,
     tokenProgram: TOKEN_PROGRAM_ADDRESS,
   }) as Instruction;
@@ -457,6 +479,131 @@ export async function buildRefundBid(params: {
       },
     ),
   ];
+}
+
+export async function buildProposeDissolution(params: {
+  proposer: Address;
+  asset: Address;
+  proposerMember: Address;
+  titleRecipient: Address;
+}): Promise<{ instruction: Instruction; dissolution: Address }> {
+  const config = await findConfigPda();
+  const dissolution = await findDissolutionPda(params.asset);
+  return {
+    dissolution,
+    instruction: buildInstruction(
+      "propose_dissolution",
+      { title_recipient: pubkeyArg(params.titleRecipient) },
+      {
+        proposer: params.proposer,
+        config,
+        asset: params.asset,
+        proposer_member: params.proposerMember,
+        dissolution,
+        system_program: SYSTEM_PROGRAM_ADDRESS,
+      },
+    ),
+  };
+}
+
+export async function buildApproveDissolution(params: {
+  approver: Address;
+  asset: Address;
+  approverMember: Address;
+  dissolution: Address;
+}): Promise<Instruction> {
+  return buildInstruction(
+    "approve_dissolution",
+    {},
+    {
+      approver: params.approver,
+      asset: params.asset,
+      approver_member: params.approverMember,
+      dissolution: params.dissolution,
+    },
+  );
+}
+
+export async function buildExecuteDissolution(params: {
+  executor: Address;
+  asset: Address;
+  assetAccount: AssetAccount;
+  dissolution: Address;
+  titleRecipient: Address;
+  payerSigner?: TransactionSigner | null;
+}): Promise<Instruction[]> {
+  const config = await findConfigPda();
+  const recipientTitleAccount = await findAtaForMint(
+    params.titleRecipient,
+    params.assetAccount.titleMint,
+  );
+  return [
+    await createAtaForMintInstruction(
+      params.executor,
+      params.titleRecipient,
+      params.assetAccount.titleMint,
+      params.payerSigner,
+    ),
+    buildInstruction(
+      "execute_dissolution",
+      {},
+      {
+        executor: params.executor,
+        config,
+        asset: params.asset,
+        dissolution: params.dissolution,
+        title_vault: params.assetAccount.titleVault,
+        title_recipient: params.titleRecipient,
+        recipient_title_account: recipientTitleAccount,
+        usdc_vault: params.assetAccount.usdcVault,
+        token_program: TOKEN_PROGRAM_ADDRESS,
+      },
+    ),
+  ];
+}
+
+export async function buildClaimDissolutionProceeds(params: {
+  owner: Address;
+  asset: Address;
+  assetAccount: AssetAccount;
+  dissolution: Address;
+  member: Address;
+  payerSigner?: TransactionSigner | null;
+}): Promise<Instruction[]> {
+  const usdcVault = await findUsdcVaultPda(params.asset);
+  const ownerUsdc = await findAta(params.owner);
+  return [
+    await createAtaInstruction(params.owner, params.owner, params.payerSigner),
+    buildInstruction(
+      "claim_dissolution_proceeds",
+      {},
+      {
+        owner: params.owner,
+        asset: params.asset,
+        dissolution: params.dissolution,
+        member: params.member,
+        usdc_vault: usdcVault,
+        owner_usdc: ownerUsdc,
+        token_program: TOKEN_PROGRAM_ADDRESS,
+      },
+    ),
+  ];
+}
+
+export async function buildCancelDissolution(params: {
+  proposer: Address;
+  asset: Address;
+  dissolution: Address;
+}): Promise<Instruction> {
+  return buildInstruction(
+    "cancel_dissolution",
+    {},
+    {
+      proposer: params.proposer,
+      asset: params.asset,
+      dissolution: params.dissolution,
+    },
+  );
 }
 
 export async function buildInitializeConfig(params: {
