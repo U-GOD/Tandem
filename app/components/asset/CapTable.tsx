@@ -2,12 +2,9 @@ import type { Address } from "@solana/kit";
 import type { AssetAccount } from "@/lib/solana/accounts";
 import type { MemberRow } from "@/lib/types";
 import { StatusStamp } from "@/components/ui/StatusStamp";
-import { OwnershipBar } from "@/components/ui/OwnershipBar";
 import { Address as AddressLabel } from "@/components/ui/Address";
 import { formatBps, formatUsdc } from "@/lib/format";
 import { PAYMENT_SYMBOL } from "@/lib/constants";
-
-const COLORS = ["#a64b32", "#5d6a50", "#a9854f", "#171614", "#756e63"];
 
 export function CapTable({
   asset,
@@ -31,19 +28,6 @@ export function CapTable({
     (member) => member.data.shareBps > 0 && member.data.status === "Active",
   );
   const holders = sorted.filter((member) => member.data.shareBps > 0);
-  const exitingColor = "#c79a8b";
-
-  const slices = holders.map((member, index) => ({
-    label:
-      member.data.status === "Active"
-        ? names[member.data.owner] ?? member.data.owner.slice(0, 4)
-        : `${names[member.data.owner] ?? member.data.owner.slice(0, 4)} (exiting)`,
-    shareBps: member.data.shareBps,
-    color:
-      member.data.status === "Active"
-        ? COLORS[index % COLORS.length]
-        : exitingColor,
-  }));
 
   const roleFor = (member: MemberRow) => {
     if (member.data.status === "Exited") return "Former owner";
@@ -66,8 +50,20 @@ export function CapTable({
         </p>
       </div>
 
-      <div className="py-4">
-        <OwnershipBar members={slices} />
+      <div className="border-b border-line py-2.5">
+        {holders.length > 0 ? (
+          <p className="font-mono text-[10px] text-muted">
+            {[...holders]
+              .sort((a, b) => b.data.shareBps - a.data.shareBps)
+              .map(
+                (member) =>
+                  `${names[member.data.owner] ?? member.data.owner.slice(0, 4)} ${formatBps(member.data.shareBps)}`,
+              )
+              .join("  /  ")}
+          </p>
+        ) : (
+          <p className="text-[10px] text-muted">No outstanding shares.</p>
+        )}
       </div>
 
       <table className="data-table stack-table">
@@ -82,24 +78,10 @@ export function CapTable({
         </thead>
         <tbody>
           {sorted.map((member) => {
-            const colorIndex = holders.findIndex(
-              (item) => item.address === member.address,
-            );
             return (
               <tr key={member.address}>
                 <td data-label="Member">
                   <div className="flex items-center gap-2">
-                    <span
-                      className="h-1.5 w-1.5 shrink-0 rounded-full"
-                      style={{
-                        backgroundColor:
-                          member.data.status === "Active" && colorIndex >= 0
-                            ? COLORS[colorIndex % COLORS.length]
-                            : member.data.status === "Exiting"
-                              ? exitingColor
-                              : "#d5ccbe",
-                      }}
-                    />
                     <div className="min-w-0">
                       <div className="flex items-center gap-1.5">
                         <span className="truncate text-[12px] font-medium">
