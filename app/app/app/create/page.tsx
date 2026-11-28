@@ -10,7 +10,6 @@ import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 import { ConfirmDialog } from "@/components/ui/Dialog";
 import { StatusStamp } from "@/components/ui/StatusStamp";
-import { OwnershipBar } from "@/components/ui/OwnershipBar";
 import { formatUsdc, usdcToBase } from "@/lib/format";
 import { PAYMENT_SYMBOL } from "@/lib/constants";
 
@@ -295,16 +294,9 @@ export default function CreatePage() {
                 {description || "The asset description appears here."}
               </p>
               <div className="mt-4 border-t border-line pt-3">
-                <OwnershipBar
-                  members={[
-                    {
-                      label: "Steward",
-                      shareBps: 10_000,
-                      color: "#a64b32",
-                    },
-                  ]}
-                  showLegend
-                />
+                <p className="font-mono text-[10px] text-muted">
+                  Steward 100.0%
+                </p>
               </div>
               <dl className="mt-4 grid grid-cols-2 gap-3 border-t border-line pt-3">
                 <div>
