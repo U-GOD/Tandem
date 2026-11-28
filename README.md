@@ -10,14 +10,16 @@ Tandem also handles the ending where the group stops owning the asset together. 
 
 ## Status
 
-- Program ID: `HyASuMve8qLDqzgB42qAafskMX14NBWZRMf1atTEmtpe` (local validator; devnet pending)
+- Program ID: `HyASuMve8qLDqzgB42qAafskMX14NBWZRMf1atTEmtpe`
+- Devnet deployment: live. Deploy signature `4kseGWhA9vNidGKXb5VA5CkpTKkVagmqvpFdHX8oUxJUGpbQeubELWxFi9KwX7xhKiDivK6HszQ9Pdp3FjUTF65x`
+- Devnet demo asset: `ExfokZFHJAgLxE3fUH5eEJu7dJtVw39KoN2JAmJhy2bQ`
 - Program surface: 21 instructions and 7 account types
 - Program framework: Anchor 1.2.2 with the standard SPL Token program
 - Frontend: Next.js 16, React 19, `@solana/kit` 8, Wallet Standard
 - Local validator: full lifecycle verified, including buyout and dissolution
-- UI flows: buyout, registration, deposits, and dissolution verified in a headless browser with real local transactions
+- Devnet seed: real asset, title mint, 40/30/30 cap table, maintenance vault, paid repair expense
+- UI flows: buyout, registration, deposits, and dissolution verified with real local transactions
 - Unit tests: 5 Rust tests for math, bounds, and bid commitments
-- Devnet deployment: pending about 4.3 SOL of devnet rent for the program account
 - Security audit: none
 
 ## The problem
@@ -383,15 +385,30 @@ The frontend was driven end to end with Playwright on a local validator. The run
 
 ## Devnet deployment
 
-The program builds to SBF and is tested on a local validator. Deploying to devnet needs about 4.3 SOL for the program account rent because the `.so` file is about 618 KB. The demo asset and token accounts need a small amount more.
+The program is live on Solana devnet.
+
+| Item | Address |
+|---|---|
+| Program | `HyASuMve8qLDqzgB42qAafskMX14NBWZRMf1atTEmtpe` |
+| ProgramData | `DmEETQkUqsCna17dwVr5ygHaRwbMyZMQVUF7vPM6FNaZ` |
+| Deploy wallet | `a7WqAoWYhSses1JTErTm7Xt5kq9ZYsgxLC7MEzKXc8n` |
+| Demo asset | `ExfokZFHJAgLxE3fUH5eEJu7dJtVw39KoN2JAmJhy2bQ` |
+| Title mint | `8Pb2ymJw3DaYFsYJpnp678QAc2fWDeFo3H2juUnGSN3i` |
+| Payment mint | `ENmwu3FNsUjtxMmCPC4UQjYFQkQTZgSKQSu7E6ogUULH` |
+| USDC vault | `6yjZUPiYCcTyRaGYD5aRA8yL3GsKxJSSmcsa7kXXM8CM` |
+
+- Program: https://explorer.solana.com/address/HyASuMve8qLDqzgB42qAafskMX14NBWZRMf1atTEmtpe?cluster=devnet
+- Deploy transaction: https://explorer.solana.com/tx/4kseGWhA9vNidGKXb5VA5CkpTKkVagmqvpFdHX8oUxJUGpbQeubELWxFi9KwX7xhKiDivK6HszQ9Pdp3FjUTF65x?cluster=devnet
+- Demo asset: https://explorer.solana.com/address/ExfokZFHJAgLxE3fUH5eEJu7dJtVw39KoN2JAmJhy2bQ?cluster=devnet
+
+The deploy signature, asset address, mint addresses, and seed transactions are real devnet records. The simulation was not used for these values.
+
+### Reproduce the deployment
 
 ```bash
 solana config set --url devnet
-solana address
-solana balance
 solana program deploy target/deploy/tandem.so \
-  --program-id target/deploy/tandem-keypair.json \
-  --url devnet
+  --program-id target/deploy/tandem-keypair.json
 ```
 
 Then seed devnet:
@@ -403,7 +420,7 @@ RPC_URL=https://api.devnet.solana.com CLUSTER=devnet npx tsx seed.ts
 
 The seed reuses an existing config and mint when they already exist. It writes `app/.env.local` and `app/public/demo-keys.json` for the devnet addresses.
 
-The public devnet RPC faucet is closed. Fund the deploy wallet through `https://faucet.solana.com` and select Devnet. Never share the deploy wallet secret key.
+The public devnet RPC faucet is closed. Fund the deploy wallet through an allowlisted devnet faucet such as `https://www.devnetfaucet.org/` or the Solana Foundation faucet. Never share the deploy wallet secret key.
 
 ### Frontend deployment
 
@@ -454,7 +471,7 @@ See `docs/DEMO.md` for the three-minute script, recording sequence, required tra
 
 This project was built with DeepSeek V4.1 Flash running in OpenCode. AI assisted with research, protocol design, Rust and Anchor implementation, TypeScript client code, tests, UI implementation, and documentation. The project owner directed the product and is responsible for the submission and demo. The official Solana Foundation `solana-dev` skill informed the workflow.
 
-No transaction signatures, deployment addresses, or test results in this repository are invented. The local test results and screenshots are from the local validator. Devnet results will be added only after a real devnet deployment.
+No transaction signatures, deployment addresses, or test results in this repository are invented. The local test results are from the local validator. The devnet deployment, seed addresses, and deploy signature are from a real devnet run. The screenshots are from the devnet deployment.
 
 ## License
 
