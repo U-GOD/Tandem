@@ -1,32 +1,43 @@
 # Tandem Demo Script
 
-Target length: **2:45**. Hard limit: 3:00.
+Target length: 2:45. Hard limit: 3:00.
 
 ## Pre-demo checklist
 
-- [ ] Program deployed to the cluster you will record on (devnet preferred).
-- [ ] `tests/seed.ts` completed; asset is `Active` with Alex 40%, Sam 30%,
+- [ ] Program deployed to the cluster you will record on. Devnet is preferred.
+- [ ] `tests/seed.ts` completed. The asset is Active with Alex 40%, Sam 30%,
       Riley 30%.
-- [ ] Maintenance vault shows 200 devUSDC (240 deposited − 40 repair paid).
-- [ ] The repair expense is `Paid` with 70% approval weight.
-- [ ] Frontend running with `npm run build && npm run start` (no dev indicator).
-- [ ] Browser at 1440×900 or 1920×1080, 100% zoom, clean profile.
-- [ ] Demo mode works: Connect → Use devnet demo identities → Alex selected.
-- [ ] A second tab open on the program's Explorer page (optional cutaway).
-- [ ] Screen recorder at 1080p/30fps; microphone checked.
+- [ ] The maintenance vault shows 200 devUSDC. The repair expense is Paid.
+- [ ] Frontend running with `npm run build && npm run start`. The dev indicator
+      should not appear.
+- [ ] Browser at 1440x900 or 1920x1080, 100% zoom, clean profile.
+- [ ] Demo mode works. The wallet chip in the top right shows Alex.
+- [ ] A second tab is open on the program Explorer page for the optional
+      cutaway.
+- [ ] Screen recorder at 1080p and 30fps. Microphone checked.
 - [ ] A clean backup recording of the same flow exists.
 
-## Before recording (setup, not in the video)
+## Before recording
 
 1. Start the cluster and deploy the program.
 2. Run the seed script.
 3. Start the app and open `/app`.
 4. Connect demo identities and confirm the asset page loads.
-5. Leave the dashboard open. Do not open the Exit tab yet.
+5. Leave the registry page open. Do not open the exit form yet.
+
+## The interface
+
+The app is a registry, not a dashboard.
+
+- The left rail lists the tandems and your share.
+- The center is the asset folio: title, cap table, maintenance, deed, record.
+- The right rail is the exit market. It is always visible on desktop. On mobile
+  it moves directly below the asset header.
+- Every exit action opens a confirmation dialog before the wallet signs.
 
 ## Script
 
-### 0:00–0:20 — The problem
+### 0:00 to 0:20 - The problem
 
 **Visual:** Landing page hero, slow push-in on the Airstream photo.
 
@@ -38,75 +49,75 @@ Target length: **2:45**. Hard limit: 3:00.
 >
 > This is the exit problem in co-ownership.
 
-### 0:20–0:35 — The product
+### 0:20 to 0:35 - The product
 
-**Visual:** Scroll to the "Co-ownership is easy to start. Hard to leave."
-section, then to "Three steps to a cleaner shared asset."
-
-**Voiceover:**
-
-> Tandem is the exit layer for co-ownership. A neutral on-chain cap table, a
-> program-held title, a shared maintenance fund, and a fair exit that does not
-> require unanimous consent.
-
-### 0:35–1:00 — The live asset
-
-**Visual:** Open `/app`, demo mode as Alex, click the Airstream card. Show the
-asset header, ownership ring, cap table, vault, and paid repair expense.
+**Visual:** Scroll to the case file and mechanism sections.
 
 **Voiceover:**
 
-> This is a real tandem on Solana. Three owners: Alex 40, Sam 30, Riley 30.
-> The title NFT is held by the program vault. The maintenance fund holds 200
+> Tandem is a working registry for shared assets. A program-held title, a clear
+> cap table, a maintenance vault, and a sealed-bid exit that does not require
+> unanimous consent.
+
+### 0:35 to 1:00 - The live folio
+
+**Visual:** Open `/app`. Demo mode as Alex. Click the Airstream in the registry
+table. Show the asset header, ownership bar, cap table, maintenance ledger, and
+the exit market rail.
+
+**Voiceover:**
+
+> This is a real tandem on Solana. Three owners: Alex 40, Sam 30, Riley 30. The
+> title NFT is held by the program vault. The maintenance vault holds 200
 > devUSDC. A 40-devUSDC repair was approved by 70% of the shares and paid
 > on-chain.
 
-**On-screen text (optional):** `3,000 devUSDC stated value · 3 owners · 200 devUSDC vault`
+**On-screen text (optional):** `3,000 devUSDC stated value / 3 owners / 200 devUSDC vault`
 
-### 1:00–1:20 — Request the exit
+### 1:00 to 1:20 - Open the exit
 
-**Visual:** Click **Exit** tab. Set reserve to `1,100`, commit window `60`,
-reveal window `60`. Click **Open sealed-bid exit**. Show the toast and the
-"Sealed bids are open" panel.
+**Visual:** In the right rail, set the reserve to `1,100`, commit window `60`,
+reveal window `60`. Click **Open exit market**. Confirm the summary dialog. Show
+the "Sealed bids are open" state and the commit countdown.
 
 **Voiceover:**
 
 > Alex wants out. He sets a reserve of 1,100 devUSDC and opens a sealed-bid
 > window. His 40% share is locked. The program is now the auction house.
 
-### 1:20–1:50 — Sealed bids
+### 1:20 to 1:50 - Sealed bids
 
-**Visual:** Switch role to **Sam**. Enter `1,250`, click **Commit**. Show the
-"Your sealed bid is committed" state and the escrow. Switch to **Riley**, enter
-`1,400`, commit. Show both commitments in the bid book without amounts.
+**Visual:** Open the wallet chip, choose Sam. Enter `1,250`, click **Seal bid**,
+and confirm the escrow dialog. Open the chip, choose Riley. Enter `1,400`, click
+**Seal bid**, and confirm. Show the bid book with both amounts marked Sealed.
 
 **Voiceover:**
 
 > Sam and Riley bid privately. The amounts are hashed and the full bids are
-> escrowed in the program. Nobody can see the other bid, so nobody can snipe
-> the auction or lowball in public.
+> escrowed by the program. Nobody can see the other bid, so nobody can snipe the
+> auction or lowball in public.
 
 **On-screen text (optional):** `commitment = sha256(amount || salt || bidder || buyout)`
 
-### 1:50–2:20 — Reveal and settle
+### 1:50 to 2:20 - Reveal and settle
 
-**Visual:** Wait for the commit countdown (cut the wait in editing). Switch to
-Sam, reveal. Switch to Riley, reveal. Show the highest bid `1,400`. Wait for the
-reveal countdown (cut). Click **Settle buyout**. Show "Share transferred."
+**Visual:** Cut the commit wait. Choose Sam and click **Reveal bid**. Confirm.
+Choose Riley and reveal. Show the highest bid at 1,400. Cut the reveal wait.
+Click **Settle buyout** and confirm.
 
 **Voiceover:**
 
-> After the commit window, the bids are revealed and verified against the
+> After the commit window, the bids are revealed and checked against the
 > commitments. Riley wins at 1,400. Settlement pays Alex 1,386 after the 1%
 > fee, transfers the 40% share to Riley, and updates the cap table atomically.
 
-**Visual:** Switch to Overview. Show Riley 70%, Sam 30%, Alex Exited. Show the
-settlement toast with the Explorer link.
+**Visual:** Show "Share transferred." Then scroll to the cap table. Riley is at
+70%, Sam at 30%, Alex is Exited. Show the settlement receipt and the Explorer
+link.
 
-### 2:20–2:40 — Why Solana
+### 2:20 to 2:40 - Why Solana
 
-**Visual:** Cut to the program's Explorer page or the landing "Protocol"
-section. Highlight the program ID and the title mint.
+**Visual:** Cut to the program Explorer page or the landing protocol section.
 
 **Voiceover:**
 
@@ -114,7 +125,7 @@ section. Highlight the program ID and the title mint.
 > a cent. The title never left the program vault. That is only practical on a
 > chain with fast finality and low fees.
 
-### 2:40–3:00 — Close
+### 2:40 to 3:00 - Close
 
 **Visual:** Landing page, then the GitHub README.
 
@@ -128,44 +139,43 @@ section. Highlight the program ID and the title mint.
 
 The recorded flow should include:
 
-1. `request_buyout` (Alex)
-2. `commit_bid` (Sam)
-3. `commit_bid` (Riley)
-4. `reveal_bid` (Sam)
-5. `reveal_bid` (Riley)
-6. `settle_buyout` (any wallet)
-7. optional: `refund_bid` (Sam, losing bid)
+1. `request_buyout` by Alex
+2. `commit_bid` by Sam
+3. `commit_bid` by Riley
+4. `reveal_bid` by Sam
+5. `reveal_bid` by Riley
+6. `settle_buyout` by any wallet
+7. Optional: `refund_bid` by Sam
 
-All signatures are visible in the app toasts and the Explorer links. Do not
-fabricate or edit signatures.
+All signatures are visible in the transaction receipts and Explorer links. Do
+not fabricate or edit signatures.
 
 ## Recording sequence
 
-1. Landing page (10s of B-roll, no cursor).
-2. Dashboard → asset overview (cursor moves deliberately).
-3. Exit request.
-4. Sam commit.
-5. Riley commit.
-6. Reveal (cut the 60s wait).
-7. Settle.
-8. Overview after settlement.
-9. Explorer cutaway.
-10. Landing close.
+1. Landing page, 10 seconds of B-roll, no cursor.
+2. Registry table with the live asset.
+3. Asset folio and exit market rail.
+4. Open exit and confirm.
+5. Sam seals a bid.
+6. Riley seals a bid.
+7. Reveal both bids, cutting the waits.
+8. Settle.
+9. Cap table after settlement.
+10. Activity page or Explorer cutaway.
+11. Landing close.
 
 ## Fallback plan
 
 - **RPC failure:** Switch `NEXT_PUBLIC_SOLANA_RPC_URL` to a dedicated devnet RPC
-  (Helius/QuickNode) and reload. Have a backup recording of the full flow.
+  and reload. Keep a backup recording of the full flow.
 - **Devnet instability:** Record on a local validator with the same program and
-  UI. Label the network in the video only if the UI shows it; do not claim devnet
-  if you recorded localnet. The final submission should also include the devnet
-  deployment address and a devnet signature.
-- **Auction timing:** Use 60s/60s windows, then cut the waits in editing. The
-  video must stay under 3 minutes.
-- **Wallet failure:** Use demo identities; they sign real transactions. Do not
+  UI. Do not claim devnet if the recording is local. The final submission should
+  still include the devnet deployment address and a devnet signature.
+- **Timing:** Use 60 second windows, then cut the waits in editing. The video
+  must stay under 3 minutes.
+- **Wallet failure:** Use demo identities. They sign real transactions. Do not
   switch to fake data.
-- **Program failure:** Do not record a broken flow. Fix the program and reseed;
-  the local e2e must pass first.
+- **Program failure:** Do not record a broken flow. Run the local e2e test first.
 
 ## What not to do
 
