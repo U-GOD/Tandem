@@ -79,7 +79,7 @@ export function SealedBidForm({
         </p>
         <Button
           type="button"
-          variant="oxide"
+          variant="seal"
           className="w-full"
           onClick={submit}
           disabled={pending || available === 0n}
@@ -101,7 +101,7 @@ export function SealedBidForm({
           { label: "Reserve", value: `${formatUsdc(reserve)} ${PAYMENT_SYMBOL}` },
         ]}
         confirmLabel="Seal bid"
-        variant="oxide"
+        variant="seal"
         pending={pending}
         onConfirm={async () => {
           try {
