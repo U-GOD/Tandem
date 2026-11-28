@@ -4,9 +4,11 @@ Target length: 2:50. Hard limit: 3:00.
 
 ## Pre-demo checklist
 
-- [ ] Program deployed to the cluster you will record on. Devnet is preferred.
-- [ ] `tests/seed.ts` completed. The asset is Active with Alex 40%, Sam 30%,
-      Riley 30%.
+- [ ] Program deployed to devnet at
+      `HyASuMve8qLDqzgB42qAafskMX14NBWZRMf1atTEmtpe`.
+- [ ] `tests/seed.ts` completed on devnet. The live demo asset is
+      `ExfokZFHJAgLxE3fUH5eEJu7dJtVw39KoN2JAmJhy2bQ`. It is Active with Alex
+      40%, Sam 30%, Riley 30%.
 - [ ] The maintenance vault shows 200 devUSDC. The repair expense is Paid.
 - [ ] Frontend running with `npm run build && npm run start`. The dev indicator
       should not appear.
@@ -67,9 +69,9 @@ section, and the exit market rail.
 
 **Voiceover:**
 
-> This is a real tandem on Solana. Three owners: Alex 40, Sam 30, Riley 30. The
-> title NFT is held by the program vault. The maintenance vault holds 200
-> devUSDC. A 40-devUSDC repair was approved by 70% of the shares and paid
+> This is a real tandem on Solana devnet. Three owners: Alex 40, Sam 30, Riley
+> 30. The title NFT is held by the program vault. The maintenance vault holds
+> 200 devUSDC. A 40-devUSDC repair was approved by 70% of the shares and paid
 > on-chain.
 
 **On-screen text (optional):** `3,000 devUSDC stated value / 3 owners / 200 devUSDC vault`
@@ -184,8 +186,8 @@ not fabricate or edit signatures.
 - **RPC failure:** Switch `NEXT_PUBLIC_SOLANA_RPC_URL` to a dedicated devnet RPC
   and reload. Keep a backup recording of the full flow.
 - **Devnet instability:** Record on a local validator with the same program and
-  UI. Do not claim devnet if the recording is local. The final submission should
-  still include the devnet deployment address and a devnet signature.
+  UI, then label the recording as local. The submission still includes the real
+  devnet deployment address and signatures.
 - **Timing:** Use 60 second windows, then cut the waits in editing. The video
   must stay under 3 minutes.
 - **Wallet failure:** Use demo identities. They sign real transactions. Do not
