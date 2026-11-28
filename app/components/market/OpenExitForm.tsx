@@ -99,7 +99,7 @@ export function OpenExitForm({
         </div>
         <Button
           type="button"
-          variant="oxide"
+          variant="seal"
           className="w-full"
           onClick={submit}
           disabled={pending}
@@ -122,7 +122,7 @@ export function OpenExitForm({
           { label: "Reveal window", value: `${reveal} seconds` },
         ]}
         confirmLabel="Open exit"
-        variant="oxide"
+        variant="seal"
         pending={pending}
         onConfirm={async () => {
           try {
