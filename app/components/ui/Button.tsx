@@ -1,14 +1,14 @@
 import clsx from "clsx";
 import type { ButtonHTMLAttributes } from "react";
 
-type Variant = "primary" | "oxide" | "secondary" | "ghost" | "link" | "light" | "danger";
+type Variant = "primary" | "seal" | "secondary" | "ghost" | "link" | "light" | "danger";
 type Size = "sm" | "md" | "lg";
 
 const variants: Record<Variant, string> = {
   primary:
     "bg-ink text-cream border border-ink hover:bg-ink-2 disabled:bg-muted disabled:border-muted",
-  oxide:
-    "bg-oxide text-cream border border-oxide hover:bg-oxide-ink disabled:bg-muted disabled:border-muted",
+  seal:
+    "bg-seal text-cream border border-seal hover:bg-seal-ink disabled:bg-muted disabled:border-muted",
   secondary:
     "bg-transparent text-ink border border-line-strong hover:border-ink hover:bg-paper-2 disabled:text-muted disabled:border-line",
   ghost:
@@ -18,7 +18,7 @@ const variants: Record<Variant, string> = {
   light:
     "bg-cream text-ink border border-cream hover:bg-paper-2 disabled:bg-sand disabled:text-muted",
   danger:
-    "bg-transparent text-oxide-ink border border-oxide/40 hover:border-oxide hover:bg-oxide-soft disabled:text-muted disabled:border-line",
+    "bg-transparent text-seal-ink border border-seal/40 hover:border-seal hover:bg-seal-soft disabled:text-muted disabled:border-line",
 };
 
 const sizes: Record<Size, string> = {
