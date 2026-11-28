@@ -818,6 +818,242 @@ pub mod tandem {
         });
         Ok(())
     }
+
+    pub fn propose_dissolution(
+        ctx: Context<ProposeDissolution>,
+        title_recipient: Pubkey,
+    ) -> Result<()> {
+        require!(!ctx.accounts.config.paused, TandemError::Paused);
+        require!(
+            ctx.accounts.asset.status == AssetStatus::Active,
+            TandemError::AssetNotActive
+        );
+        require!(
+            title_recipient != Pubkey::default(),
+            TandemError::InvalidTitleRecipient
+        );
+        let proposer_member = &ctx.accounts.proposer_member;
+        require!(
+            proposer_member.status == MemberStatus::Active && proposer_member.share_bps > 0,
+            TandemError::MemberNotActive
+        );
+
+        let asset_key = ctx.accounts.asset.key();
+        let proposer_key = ctx.accounts.proposer.key();
+        let dissolution = &mut ctx.accounts.dissolution;
+        dissolution.asset = asset_key;
+        dissolution.proposer = proposer_key;
+        dissolution.title_recipient = title_recipient;
+        dissolution.approvals = vec![proposer_key];
+        dissolution.approval_weight_bps = proposer_member.share_bps;
+        dissolution.vault_snapshot = 0;
+        dissolution.claimed_weight_bps = 0;
+        dissolution.executed = false;
+        dissolution.created_at = Clock::get()?.unix_timestamp;
+        dissolution.executed_at = 0;
+        dissolution.bump = ctx.bumps.dissolution;
+
+        emit!(DissolutionProposed {
+            asset: asset_key,
+            dissolution: dissolution.key(),
+            proposer: proposer_key,
+            title_recipient,
+            approval_weight_bps: dissolution.approval_weight_bps,
+        });
+        Ok(())
+    }
+
+    pub fn approve_dissolution(ctx: Context<ApproveDissolution>) -> Result<()> {
+        require!(
+            ctx.accounts.asset.status == AssetStatus::Active,
+            TandemError::AssetNotActive
+        );
+        require!(
+            !ctx.accounts.dissolution.executed,
+            TandemError::DissolutionAlreadyExecuted
+        );
+        require!(
+            !ctx.accounts
+                .dissolution
+                .approvals
+                .contains(&ctx.accounts.approver.key()),
+            TandemError::AlreadyApproved
+        );
+        require!(
+            ctx.accounts.dissolution.approvals.len() < 8,
+            TandemError::TooManyMembers
+        );
+        require!(
+            ctx.accounts.approver_member.status == MemberStatus::Active
+                && ctx.accounts.approver_member.share_bps > 0,
+            TandemError::MemberNotActive
+        );
+
+        let approver_key = ctx.accounts.approver.key();
+        let share_bps = ctx.accounts.approver_member.share_bps;
+        let dissolution = &mut ctx.accounts.dissolution;
+        dissolution.approvals.push(approver_key);
+        dissolution.approval_weight_bps = dissolution
+            .approval_weight_bps
+            .checked_add(share_bps)
+            .ok_or(TandemError::MathOverflow)?;
+
+        emit!(DissolutionApproved {
+            dissolution: dissolution.key(),
+            approver: approver_key,
+            approval_weight_bps: dissolution.approval_weight_bps,
+        });
+        Ok(())
+    }
+
+    pub fn execute_dissolution(ctx: Context<ExecuteDissolution>) -> Result<()> {
+        require!(!ctx.accounts.config.paused, TandemError::Paused);
+        require!(
+            ctx.accounts.asset.status == AssetStatus::Active,
+            TandemError::AssetNotActive
+        );
+        require!(
+            !ctx.accounts.dissolution.executed,
+            TandemError::DissolutionAlreadyExecuted
+        );
+        require!(
+            ctx.accounts.dissolution.approval_weight_bps > (BPS_DENOMINATOR / 2),
+            TandemError::DissolutionNotApproved
+        );
+        require_keys_eq!(
+            ctx.accounts.dissolution.title_recipient,
+            ctx.accounts.title_recipient.key(),
+            TandemError::InvalidTitleRecipient
+        );
+        require!(
+            ctx.accounts.title_vault.amount >= 1,
+            TandemError::InvalidTitleAccount
+        );
+
+        let asset_key = ctx.accounts.asset.key();
+        let dissolution_key = ctx.accounts.dissolution.key();
+        let title_recipient = ctx.accounts.title_recipient.key();
+        let vault_snapshot = ctx.accounts.usdc_vault.amount;
+        let asset_nonce_bytes = ctx.accounts.asset.asset_nonce.to_le_bytes();
+        let asset_seeds: &[&[u8]] = &[
+            b"asset".as_ref(),
+            ctx.accounts.asset.creator.as_ref(),
+            asset_nonce_bytes.as_ref(),
+            &[ctx.accounts.asset.bump],
+        ];
+
+        token::transfer(
+            CpiContext::new_with_signer(
+                ctx.accounts.token_program.key(),
+                Transfer {
+                    from: ctx.accounts.title_vault.to_account_info(),
+                    to: ctx.accounts.recipient_title_account.to_account_info(),
+                    authority: ctx.accounts.asset.to_account_info(),
+                },
+                &[asset_seeds],
+            ),
+            1,
+        )?;
+
+        let dissolution = &mut ctx.accounts.dissolution;
+        dissolution.vault_snapshot = vault_snapshot;
+        dissolution.executed = true;
+        dissolution.executed_at = Clock::get()?.unix_timestamp;
+        ctx.accounts.asset.status = AssetStatus::Dissolved;
+
+        emit!(DissolutionExecuted {
+            asset: asset_key,
+            dissolution: dissolution_key,
+            title_recipient,
+            vault_snapshot,
+        });
+        Ok(())
+    }
+
+    pub fn claim_dissolution_proceeds(ctx: Context<ClaimDissolutionProceeds>) -> Result<()> {
+        require!(
+            ctx.accounts.asset.status == AssetStatus::Dissolved,
+            TandemError::InvalidStatus
+        );
+        require!(
+            ctx.accounts.dissolution.executed,
+            TandemError::DissolutionNotExecuted
+        );
+        require!(
+            ctx.accounts.member.status == MemberStatus::Active,
+            TandemError::MemberNotActive
+        );
+
+        let share_bps = ctx.accounts.member.share_bps;
+        require!(share_bps > 0, TandemError::InvalidShareAmount);
+        let claimed_weight_bps = ctx
+            .accounts
+            .dissolution
+            .claimed_weight_bps
+            .checked_add(share_bps)
+            .ok_or(TandemError::ShareOverflow)?;
+        require!(
+            claimed_weight_bps <= BPS_DENOMINATOR,
+            TandemError::ShareOverflow
+        );
+
+        let amount = if claimed_weight_bps == BPS_DENOMINATOR {
+            ctx.accounts.usdc_vault.amount
+        } else {
+            bps_amount(ctx.accounts.dissolution.vault_snapshot, share_bps)?
+        };
+        if amount > 0 {
+            require!(
+                ctx.accounts.usdc_vault.amount >= amount,
+                TandemError::InsufficientVaultFunds
+            );
+            let asset_nonce_bytes = ctx.accounts.asset.asset_nonce.to_le_bytes();
+            let asset_seeds: &[&[u8]] = &[
+                b"asset".as_ref(),
+                ctx.accounts.asset.creator.as_ref(),
+                asset_nonce_bytes.as_ref(),
+                &[ctx.accounts.asset.bump],
+            ];
+            token::transfer(
+                CpiContext::new_with_signer(
+                    ctx.accounts.token_program.key(),
+                    Transfer {
+                        from: ctx.accounts.usdc_vault.to_account_info(),
+                        to: ctx.accounts.owner_usdc.to_account_info(),
+                        authority: ctx.accounts.asset.to_account_info(),
+                    },
+                    &[asset_seeds],
+                ),
+                amount,
+            )?;
+        }
+
+        ctx.accounts.dissolution.claimed_weight_bps = claimed_weight_bps;
+        ctx.accounts.member.share_bps = 0;
+        ctx.accounts.member.status = MemberStatus::Exited;
+
+        emit!(DissolutionClaimed {
+            asset: ctx.accounts.asset.key(),
+            dissolution: ctx.accounts.dissolution.key(),
+            member: ctx.accounts.member.key(),
+            amount,
+            claimed_weight_bps,
+        });
+        Ok(())
+    }
+
+    pub fn cancel_dissolution(ctx: Context<CancelDissolution>) -> Result<()> {
+        require!(
+            !ctx.accounts.dissolution.executed,
+            TandemError::DissolutionAlreadyExecuted
+        );
+        emit!(DissolutionCancelled {
+            asset: ctx.accounts.asset.key(),
+            dissolution: ctx.accounts.dissolution.key(),
+            proposer: ctx.accounts.proposer.key(),
+        });
+        Ok(())
+    }
 }
 
 fn check_len(value: &str, max: usize) -> Result<()> {
@@ -1298,4 +1534,206 @@ pub struct RefundBid<'info> {
     )]
     pub bidder_usdc: Account<'info, TokenAccount>,
     pub token_program: Program<'info, Token>,
+}
+
+#[derive(Accounts)]
+pub struct ProposeDissolution<'info> {
+    #[account(mut)]
+    pub proposer: Signer<'info>,
+    #[account(seeds = [b"config"], bump = config.bump)]
+    pub config: Account<'info, Config>,
+    pub asset: Account<'info, Asset>,
+    #[account(
+        seeds = [b"member", asset.key().as_ref(), proposer.key().as_ref()],
+        bump = proposer_member.bump,
+        has_one = asset
+    )]
+    pub proposer_member: Account<'info, Member>,
+    #[account(
+        init,
+        payer = proposer,
+        space = 8 + Dissolution::INIT_SPACE,
+        seeds = [b"dissolution", asset.key().as_ref()],
+        bump
+    )]
+    pub dissolution: Account<'info, Dissolution>,
+    pub system_program: Program<'info, System>,
+}
+
+#[derive(Accounts)]
+pub struct ApproveDissolution<'info> {
+    pub approver: Signer<'info>,
+    pub asset: Account<'info, Asset>,
+    #[account(
+        seeds = [b"member", asset.key().as_ref(), approver.key().as_ref()],
+        bump = approver_member.bump,
+        has_one = asset
+    )]
+    pub approver_member: Account<'info, Member>,
+    #[account(
+        mut,
+        seeds = [b"dissolution", asset.key().as_ref()],
+        bump = dissolution.bump,
+        has_one = asset
+    )]
+    pub dissolution: Account<'info, Dissolution>,
+}
+
+#[derive(Accounts)]
+pub struct ExecuteDissolution<'info> {
+    pub executor: Signer<'info>,
+    #[account(seeds = [b"config"], bump = config.bump)]
+    pub config: Account<'info, Config>,
+    #[account(mut)]
+    pub asset: Account<'info, Asset>,
+    #[account(
+        mut,
+        seeds = [b"dissolution", asset.key().as_ref()],
+        bump = dissolution.bump,
+        has_one = asset
+    )]
+    pub dissolution: Account<'info, Dissolution>,
+    #[account(
+        mut,
+        address = asset.title_vault,
+        token::mint = asset.title_mint,
+        token::authority = asset
+    )]
+    pub title_vault: Account<'info, TokenAccount>,
+    /// CHECK: checked against the dissolution proposal and the recipient token account.
+    pub title_recipient: UncheckedAccount<'info>,
+    #[account(
+        mut,
+        token::mint = asset.title_mint,
+        token::authority = title_recipient
+    )]
+    pub recipient_title_account: Account<'info, TokenAccount>,
+    #[account(
+        mut,
+        address = asset.usdc_vault,
+        token::mint = asset.payment_mint,
+        token::authority = asset
+    )]
+    pub usdc_vault: Account<'info, TokenAccount>,
+    pub token_program: Program<'info, Token>,
+}
+
+#[derive(Accounts)]
+pub struct ClaimDissolutionProceeds<'info> {
+    pub owner: Signer<'info>,
+    pub asset: Account<'info, Asset>,
+    #[account(
+        mut,
+        seeds = [b"dissolution", asset.key().as_ref()],
+        bump = dissolution.bump,
+        has_one = asset
+    )]
+    pub dissolution: Account<'info, Dissolution>,
+    #[account(
+        mut,
+        seeds = [b"member", asset.key().as_ref(), owner.key().as_ref()],
+        bump = member.bump,
+        has_one = asset,
+        has_one = owner
+    )]
+    pub member: Account<'info, Member>,
+    #[account(
+        mut,
+        address = asset.usdc_vault,
+        token::mint = asset.payment_mint,
+        token::authority = asset
+    )]
+    pub usdc_vault: Account<'info, TokenAccount>,
+    #[account(
+        mut,
+        token::mint = asset.payment_mint,
+        token::authority = owner
+    )]
+    pub owner_usdc: Account<'info, TokenAccount>,
+    pub token_program: Program<'info, Token>,
+}
+
+#[derive(Accounts)]
+pub struct CancelDissolution<'info> {
+    #[account(mut)]
+    pub proposer: Signer<'info>,
+    pub asset: Account<'info, Asset>,
+    #[account(
+        mut,
+        seeds = [b"dissolution", asset.key().as_ref()],
+        bump = dissolution.bump,
+        has_one = asset,
+        has_one = proposer,
+        close = proposer
+    )]
+    pub dissolution: Account<'info, Dissolution>,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn bps_amount_rounds_down() {
+        assert_eq!(bps_amount(1_000, 1).unwrap(), 0);
+        assert_eq!(bps_amount(10_001, 1).unwrap(), 1);
+        assert_eq!(bps_amount(3_000_000_000, 4_000).unwrap(), 1_200_000_000);
+        assert_eq!(bps_amount(200_000_000, 7_000).unwrap(), 140_000_000);
+    }
+
+    #[test]
+    fn bps_amount_rejects_overflow() {
+        assert!(bps_amount(u64::MAX, u16::MAX).is_err());
+    }
+
+    #[test]
+    fn share_cost_matches_asset_value() {
+        assert_eq!(share_cost(3_000_000_000, 3_000).unwrap(), 900_000_000);
+        assert_eq!(share_cost(1, 10_000).unwrap(), 1);
+    }
+
+    #[test]
+    fn commitment_binds_amount_salt_bidder_and_buyout() {
+        let salt = [7u8; 32];
+        let bidder = Pubkey::new_from_array([1u8; 32]);
+        let buyout = Pubkey::new_from_array([2u8; 32]);
+        let base = bid_commitment(1_400_000_000, &salt, &bidder, &buyout);
+
+        assert_eq!(
+            base,
+            bid_commitment(1_400_000_000, &salt, &bidder, &buyout)
+        );
+        assert_ne!(
+            base,
+            bid_commitment(1_400_000_001, &salt, &bidder, &buyout)
+        );
+        assert_ne!(
+            base,
+            bid_commitment(1_400_000_000, &[8u8; 32], &bidder, &buyout)
+        );
+        assert_ne!(
+            base,
+            bid_commitment(
+                1_400_000_000,
+                &salt,
+                &Pubkey::new_from_array([3u8; 32]),
+                &buyout
+            )
+        );
+        assert_ne!(
+            base,
+            bid_commitment(
+                1_400_000_000,
+                &salt,
+                &bidder,
+                &Pubkey::new_from_array([4u8; 32])
+            )
+        );
+    }
+
+    #[test]
+    fn string_length_is_bounded() {
+        assert!(check_len("camper", 8).is_ok());
+        assert!(check_len("a shared camper", 8).is_err());
+    }
 }
