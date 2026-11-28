@@ -3,7 +3,7 @@ export function formatUsdc(
   decimals = 6,
   maximumFractionDigits = 2,
 ): string {
-  if (value === null || value === undefined) return "—";
+  if (value === null || value === undefined) return "None";
   const raw =
     typeof value === "bigint"
       ? value
@@ -20,13 +20,19 @@ export function formatUsdc(
 }
 
 export function formatBps(bps: number | null | undefined): string {
-  if (bps === null || bps === undefined) return "—";
+  if (bps === null || bps === undefined) return "None";
   return `${(bps / 100).toFixed(1)}%`;
 }
 
 export function shortAddress(address: string, chars = 4): string {
   if (address.length <= chars * 2 + 3) return address;
   return `${address.slice(0, chars)}…${address.slice(-chars)}`;
+}
+
+export function formatInstruction(value: string | null): string {
+  if (!value) return "Program transaction";
+  const spaced = value.replace(/([a-z0-9])([A-Z])/g, "$1 $2");
+  return spaced.charAt(0).toUpperCase() + spaced.slice(1).toLowerCase();
 }
 
 export function formatDate(unixSeconds: number | bigint): string {
@@ -59,6 +65,21 @@ export function countdown(targetUnixSeconds: number | bigint): string {
     return `${hours}h ${minutes % 60}m`;
   }
   return `${minutes}:${seconds.toString().padStart(2, "0")}`;
+}
+
+export function usdcInput(
+  value: bigint | number | string,
+  decimals = 6,
+): string {
+  const raw =
+    typeof value === "bigint"
+      ? value
+      : BigInt(typeof value === "number" ? Math.trunc(value) : value);
+  const base = 10n ** BigInt(decimals);
+  const whole = raw / base;
+  const fraction = raw % base;
+  const fractionNumber = Number(fraction) / Number(base);
+  return (Number(whole) + fractionNumber).toFixed(2);
 }
 
 export function usdcToBase(value: number | string, decimals = 6): bigint {
