@@ -13,6 +13,9 @@ Target length: 2:50. Hard limit: 3:00.
 - [ ] Frontend running with `npm run build && npm run start`. The dev indicator
       should not appear.
 - [ ] Browser at 1440x900 or 1920x1080, 100% zoom, clean profile.
+- [ ] The public app is live at https://tandem-coral-three.vercel.app/app.
+      The recording uses the local devnet build with demo identities so the
+      transaction flow can be shown without a browser wallet extension.
 - [ ] Demo mode works. The wallet chip in the top right shows Alex.
 - [ ] A second tab is open on the program Explorer page for the optional
       cutaway.
